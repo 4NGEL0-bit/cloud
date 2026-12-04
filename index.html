@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud &amp; Infrastructure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a1118; --bg2: #0f1a24; --panel: #122230; --panel2: #16293a;
+    --ink: #e7f0f6; --muted: #93a6b6; --line: #223646;
+    --accent: #2fb6e8; --accent2: #45d99a; --accent3: #8a7bf0;
+    --warn: #f0a94a; --good: #45d99a; --bad: #ff6b7a;
+    --radius: 14px; --shadow: 0 10px 30px rgba(0,0,0,.4);
+  }
+  [data-theme="light"] {
+    --bg: #f3f7fa; --bg2: #e9f1f6; --panel: #ffffff; --panel2: #f2f8fb;
+    --ink: #10242f; --muted: #51697a; --line: #dbe7ee;
+    --accent: #0e8fc4; --accent2: #15a877; --accent3: #6a5cd8;
+    --shadow: 0 10px 30px rgba(20,60,80,.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  a { color: var(--accent); text-decoration: none; }
+
+  header.top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 18px; padding: 12px 22px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 800; letter-spacing: .3px; display: flex; align-items: center; gap: 10px; }
+  .brand .tag { font-size: 11px; font-weight: 700; color: var(--bg); background: var(--accent2); padding: 2px 8px; border-radius: 999px; letter-spacing: .5px; }
+  nav.sections { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  nav.sections a { font-size: 13px; font-weight: 600; color: var(--muted); padding: 7px 11px; border-radius: 9px; }
+  nav.sections a:hover { color: var(--ink); background: var(--panel2); }
+  .theme-btn { background: var(--panel); border: 1px solid var(--line); color: var(--ink); width: 38px; height: 34px; border-radius: 9px; cursor: pointer; font-size: 15px; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+  section.band { padding: 60px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 64px; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent2); }
+  h1 { font-size: clamp(30px, 5vw, 50px); font-weight: 800; line-height: 1.08; letter-spacing: -.5px; margin: 10px 0; }
+  h2 { font-size: clamp(23px, 3.4vw, 32px); font-weight: 800; letter-spacing: -.3px; margin: 6px 0 4px; }
+  h3 { font-size: 17px; font-weight: 700; margin: 2px 0; }
+  p.lead { font-size: 18px; color: var(--muted); max-width: 68ch; }
+  p { max-width: 72ch; }
+  .muted { color: var(--muted); }
+
+  .hero { background: radial-gradient(1100px 500px at 15% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), radial-gradient(900px 500px at 95% 0%, color-mix(in srgb, var(--accent3) 16%, transparent), transparent 55%); }
+  .hero .stats { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 26px; }
+  .hero .stat b { font-size: 26px; font-weight: 800; display: block; }
+  .hero .stat span { font-size: 12.5px; color: var(--muted); }
+
+  .grid { display: grid; gap: 18px; }
+  @media (min-width: 760px) { .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3,1fr); } .g4 { grid-template-columns: repeat(4,1fr); } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .lab { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-top: 20px; }
+  .lab .labhead { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .lab .num { width: 30px; height: 30px; flex: none; border-radius: 9px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--bg); background: var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 14px; }
+  button.btn { background: var(--accent); border: 0; padding: 9px 16px; border-radius: 9px; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; color:#031; }
+  button.btn.ghost { background: var(--panel2); color: var(--ink); border: 1px solid var(--line); }
+  button.btn:active { transform: translateY(1px); }
+  .readout { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); margin-top: 12px; }
+  .readout b { color: var(--ink); }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); margin: 2px 3px 2px 0; }
+  .tagrow { margin-top: 12px; }
+  .note { font-size: 13px; color: var(--muted); background: var(--panel2); border-left: 3px solid var(--accent2); padding: 10px 14px; border-radius: 0 8px 8px 0; margin-top: 14px; }
+  .note b { color: var(--ink); }
+  pre.code { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.55; margin-top: 14px; color: var(--ink); }
+  pre.code .c { color: var(--muted); } pre.code .k { color: var(--accent); } pre.code .s { color: var(--accent2); }
+
+  /* k8s cluster */
+  .cluster { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .node { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .node .nhead { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .pods { display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; }
+  .pod { width: 46px; height: 40px; border-radius: 8px; background: color-mix(in srgb, var(--accent2) 22%, var(--panel)); border: 1px solid var(--accent2); display: grid; place-items: center; font-size: 16px; cursor: pointer; transition: .25s; position: relative; }
+  .pod.dead { background: color-mix(in srgb, var(--bad) 22%, var(--panel)); border-color: var(--bad); opacity: .5; }
+  .pod.new { animation: pop .4s ease; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .pod small { position: absolute; bottom: 1px; font-size: 7px; color: var(--muted); }
+
+  /* pipeline */
+  .pipe { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .pipe .step { flex: 1; min-width: 110px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 13px; transition: .25s; }
+  .pipe .step.active { border-color: var(--accent2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent2) 30%, transparent); }
+  .pipe .step.ok { border-color: var(--good); }
+  .pipe .step .k { font-weight: 700; color: var(--ink); } .pipe .step .s { font-size: 11.5px; color: var(--muted); }
+
+  footer { padding: 40px 0 60px; text-align: center; color: var(--muted); font-size: 13.5px; }
+  footer b { color: var(--ink); }
+  .kbd { font-family: "JetBrains Mono", monospace; background: var(--panel2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Cloud &amp; Infrastructure <span class="tag">☁</span></div>
+  <nav class="sections">
+    <a href="#docker">Docker</a>
+    <a href="#iac">Terraform</a>
+    <a href="#k8s">Kubernetes</a>
+    <a href="#kubeflow">Kubeflow</a>
+    <a href="#multicloud">Multi-cloud</a>
+    <a href="#cicd">CI/CD</a>
+  </nav>
+  <button class="theme-btn" id="themeBtn" title="Toggle theme">◐</button>
+</header>
+
+<section class="band hero">
+  <div class="wrap">
+    <div class="eyebrow">Cloud &amp; Infrastructure-as-Code</div>
+    <h1>Package it once. Run it anywhere. Ship it automatically.</h1>
+    <p class="lead">An interactive, offline module on the cloud-native stack: containers, infrastructure as code, orchestration, ML pipelines on Kubernetes, and a secured path from commit to production — portable across more than one cloud. Live demos run in the browser; no install, no server.</p>
+    <div class="stats">
+      <div class="stat"><b>2</b><span>live interactive demos</span></div>
+      <div class="stat"><b>3</b><span>clouds — AWS · GCP · Oracle</span></div>
+      <div class="stat"><b>DevSecOps</b><span>security gates built in</span></div>
+    </div>
+    <div class="tagrow">
+      <span class="pill">Docker</span><span class="pill">Terraform (IaC)</span><span class="pill">Kubernetes</span><span class="pill">Kubeflow</span>
+      <span class="pill">AWS</span><span class="pill">GCP</span><span class="pill">Oracle Cloud</span><span class="pill">CI/CD · SonarQube · Trivy</span>
+    </div>
+  </div>
+</section>
+
+<!-- DOCKER -->
+<section class="band" id="docker">
+  <div class="wrap">
+    <div class="eyebrow">The unit of deployment</div>
+    <h2>1 · Containers — Docker</h2>
+    <p class="muted">A container packages an application with its exact dependencies into an image that runs identically on any host — the "it works on my machine" problem, solved. Unlike a virtual machine, containers share the host kernel, so they start in milliseconds and are light enough to run dozens per node. Every layer below builds on this.</p>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><h3>Image → container</h3><p class="muted" style="font-size:14px">An <b>image</b> is a read-only, layered template built from a <code>Dockerfile</code>; a <b>container</b> is a running instance of it. Layers are cached and shared, so rebuilds and pulls are fast.</p></div>
+      <div class="card"><h3>vs. a virtual machine</h3><p class="muted" style="font-size:14px">A VM virtualises hardware and ships a whole guest OS; a container virtualises the OS and shares the kernel — far smaller, far faster to start, denser per host.</p></div>
+    </div>
+    <pre class="code"><span class="c"># Dockerfile — a small, reproducible image</span>
+<span class="k">FROM</span> python:3.12-slim
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> requirements.txt .
+<span class="k">RUN</span> pip install --no-cache-dir -r requirements.txt
+<span class="k">COPY</span> . .
+<span class="k">EXPOSE</span> 8000
+<span class="k">CMD</span> [<span class="s">"uvicorn"</span>, <span class="s">"app:app"</span>, <span class="s">"--host"</span>, <span class="s">"0.0.0.0"</span>]</pre>
+  </div>
+</section>
+
+<!-- TERRAFORM -->
+<section class="band" id="iac">
+  <div class="wrap">
+    <div class="eyebrow">Reproducible infrastructure</div>
+    <h2>2 · Infrastructure as Code — Terraform</h2>
+    <p class="muted">Instead of clicking through a cloud console, you declare the infrastructure you want in version-controlled code. Terraform compares that desired state with what exists, shows you the exact diff with <code>plan</code>, and makes reality match with <code>apply</code> — reproducible, reviewable in a pull request, and tearable down with one command.</p>
+    <pre class="code"><span class="c"># main.tf — declare, don't click</span>
+<span class="k">resource</span> <span class="s">"aws_instance"</span> <span class="s">"web"</span> {
+  ami           = <span class="s">"ami-0abcd1234"</span>
+  instance_type = <span class="s">"t3.micro"</span>
+  tags = { Name = <span class="s">"model-api"</span> }
+}
+
+<span class="c"># terraform plan  → shows the diff before anything changes</span>
+<span class="c"># terraform apply → creates/updates to match the code</span>
+<span class="c"># terraform destroy → tears it all down cleanly</span></pre>
+    <div class="note"><b>Why it matters:</b> the whole environment lives in Git — reviewable, repeatable across dev/staging/prod, and auditable. No snowflake servers configured by hand that nobody can reproduce.</div>
+  </div>
+</section>
+
+<!-- KUBERNETES -->
+<section class="band" id="k8s">
+  <div class="wrap">
+    <div class="eyebrow">Orchestration at scale</div>
+    <h2>3 · Kubernetes — orchestration</h2>
+    <p class="muted">One container is easy; hundreds across many machines is not. Kubernetes runs them for you from a declared desired state: it schedules pods onto nodes, scales them up and down, and — crucially — self-heals, restarting anything that dies to keep the declared replica count. Scale the deployment and kill a pod below to watch it react.</p>
+
+    <div class="lab">
+      <div class="labhead"><div class="num">3</div><h3>Live cluster — scaling &amp; self-healing</h3></div>
+      <p class="muted" style="font-size:14px">Desired replicas: <b id="desired">3</b>. Click a pod to kill it — the controller restarts one to match desired state. Scale up/down to reschedule across nodes.</p>
+      <div class="cluster" id="cluster"></div>
+      <div class="controls">
+        <button class="btn" id="k8sUp">Scale up ＋</button>
+        <button class="btn ghost" id="k8sDown">Scale down －</button>
+        <button class="btn ghost" id="k8sChaos">Kill random pod</button>
+      </div>
+      <div class="readout" id="k8sReadout">running: 3 / 3 desired · nodes: 2</div>
+      <div class="note"><b>Declarative, not imperative:</b> you tell Kubernetes <i>what</i> you want (3 replicas), not <i>how</i> — the control loop constantly reconciles actual state toward desired, which is what makes it self-heal.</div>
+    </div>
+  </div>
+</section>
+
+<!-- KUBEFLOW -->
+<section class="band" id="kubeflow">
+  <div class="wrap">
+    <div class="eyebrow">ML on Kubernetes</div>
+    <h2>4 · Kubeflow — ML pipelines on the cluster</h2>
+    <p class="muted">Training and serving models is itself a workload Kubernetes can run. Kubeflow turns a machine-learning workflow into a pipeline of containerised steps on the cluster — each stage reproducible, scalable, and tracked — so experiments run the same way every time and models ship through the same orchestration as everything else. Step through a typical pipeline:</p>
+
+    <div class="lab">
+      <div class="labhead"><div class="num">4</div><h3>A Kubeflow ML pipeline</h3></div>
+      <div class="pipe" id="kfpipe">
+        <div class="step" data-i="0"><div class="k">① Ingest</div><div class="s">pull &amp; version the dataset</div></div>
+        <div class="step" data-i="1"><div class="k">② Preprocess</div><div class="s">clean, encode, scale</div></div>
+        <div class="step" data-i="2"><div class="k">③ Train</div><div class="s">fit the model (GPU pod)</div></div>
+        <div class="step" data-i="3"><div class="k">④ Evaluate</div><div class="s">metrics vs. threshold</div></div>
+        <div class="step" data-i="4"><div class="k">⑤ Register</div><div class="s">store the versioned model</div></div>
+        <div class="step" data-i="5"><div class="k">⑥ Serve</div><div class="s">deploy as a scalable endpoint</div></div>
+      </div>
+      <div class="controls"><button class="btn" id="kfPlay">▶ Run pipeline</button></div>
+      <div class="note"><b>Reproducible ML:</b> each step is a container with declared inputs and outputs, so a run is repeatable and comparable — the same rigour the cloud brings to apps, applied to models.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MULTICLOUD -->
+<section class="band" id="multicloud">
+  <div class="wrap">
+    <div class="eyebrow">Portability over lock-in</div>
+    <h2>5 · Multi-cloud</h2>
+    <p class="muted">The same container images, Terraform modules and Kubernetes manifests deploy across providers. Building on open standards keeps workloads portable and avoids depending on any single vendor — with hardening applied at every layer.</p>
+    <div class="grid g3" style="margin-top:20px">
+      <div class="card"><h3>AWS</h3><p class="muted" style="font-size:14px">EC2, EKS, S3, IAM — the broadest service catalogue; Terraform's most mature provider.</p></div>
+      <div class="card"><h3>GCP</h3><p class="muted" style="font-size:14px">GKE, Cloud Run, BigQuery — strong Kubernetes and data/ML tooling (Kubeflow's home turf).</p></div>
+      <div class="card"><h3>Oracle Cloud</h3><p class="muted" style="font-size:14px">OCI compute, OKE, autonomous database — generous always-free tier for labs and study.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CICD -->
+<section class="band" id="cicd">
+  <div class="wrap">
+    <div class="eyebrow">Commit to production, safely</div>
+    <h2>6 · A secured CI/CD pipeline</h2>
+    <p class="muted">Automation ties it together: every push flows through a pipeline that builds, tests and deploys — with security gates built in rather than bolted on, so a leaked secret or a critical vulnerability stops the release before it ships. Run it:</p>
+
+    <div class="lab">
+      <div class="labhead"><div class="num">6</div><h3>DevSecOps pipeline</h3></div>
+      <div class="pipe" id="pipe">
+        <div class="step" data-i="0"><div class="k">① Commit</div><div class="s">push to Git; secrets scan</div></div>
+        <div class="step" data-i="1"><div class="k">② SAST</div><div class="s">SonarQube static analysis</div></div>
+        <div class="step" data-i="2"><div class="k">③ Build</div><div class="s">Docker image + SBOM</div></div>
+        <div class="step" data-i="3"><div class="k">④ Scan</div><div class="s">image CVE scan (Trivy)</div></div>
+        <div class="step" data-i="4"><div class="k">⑤ IaC</div><div class="s">terraform plan + policy</div></div>
+        <div class="step" data-i="5"><div class="k">⑥ Deploy</div><div class="s">K8s rolling update</div></div>
+      </div>
+      <div class="controls"><button class="btn" id="pipePlay">▶ Run pipeline</button></div>
+      <div class="readout" id="pipeReadout">idle</div>
+      <div class="note"><b>DevSecOps in one line:</b> security is a stage, not an afterthought — any gate can fail the build and stop a bad release reaching production.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Cloud &amp; Infrastructure</b> — part of the 4NGEL0-bit portfolio.</p>
+    <p style="margin-top:6px">Everything on this page runs locally in your browser. Built by <b>G.M.I</b> · MIT licensed.</p>
+    <p style="margin-top:10px" class="muted">Tip: press <span class="kbd">T</span> to toggle light / dark.</p>
+  </div>
+</footer>
+
+<script>
+(function(){ const root=document.documentElement, btn=document.getElementById('themeBtn');
+  const s=localStorage.getItem('cloud-theme'); if(s)root.setAttribute('data-theme',s);
+  function tog(){ const t=root.getAttribute('data-theme')==='dark'?'light':'dark'; root.setAttribute('data-theme',t); localStorage.setItem('cloud-theme',t); }
+  btn.addEventListener('click',tog);
+  document.addEventListener('keydown',e=>{ if((e.key==='t'||e.key==='T')&&!/input|select|textarea/i.test(document.activeElement.tagName))tog(); });
+})();
+
+/* ---------- 3 · KUBERNETES CLUSTER ---------- */
+(function(){
+  const NODES=2; let desired=3, pods=[]; let seq=1;
+  const clusterEl=document.getElementById('cluster'), readout=document.getElementById('k8sReadout'), desiredEl=document.getElementById('desired');
+  function nodeOf(i){ return i % NODES; }
+  function render(){
+    desiredEl.textContent=desired;
+    const byNode=Array.from({length:NODES},()=>[]);
+    pods.forEach((p,idx)=>byNode[p.node].push(p));
+    clusterEl.innerHTML='';
+    for(let n=0;n<NODES;n++){
+      const node=document.createElement('div'); node.className='node';
+      node.innerHTML='<div class="nhead"><span>node-'+(n+1)+'</span><span>'+byNode[n].length+' pods</span></div>';
+      const pc=document.createElement('div'); pc.className='pods';
+      byNode[n].forEach(p=>{ const el=document.createElement('div'); el.className='pod'+(p.fresh?' new':''); el.title='click to kill '+p.name;
+        el.innerHTML='⬢<small>'+p.name+'</small>'; el.addEventListener('click',()=>kill(p.id)); pc.appendChild(el); p.fresh=false; });
+      node.appendChild(pc); clusterEl.appendChild(node);
+    }
+    const running=pods.length;
+    readout.innerHTML='running: <b>'+running+'</b> / '+desired+' desired · nodes: <b>'+NODES+'</b>';
+  }
+  function addPod(fresh){ const id=seq++; pods.push({id,name:'pod-'+String(id).padStart(2,'0'),node:nodeOf(pods.length),fresh:!!fresh}); }
+  function reconcile(){ while(pods.length<desired)addPod(true); while(pods.length>desired)pods.pop(); pods.forEach((p,i)=>p.node=nodeOf(i)); render(); }
+  function kill(id){ pods=pods.filter(p=>p.id!==id);
+    render();
+    setTimeout(()=>{ reconcile(); },500);
+  }
+  document.getElementById('k8sUp').addEventListener('click',()=>{ if(desired<8){desired++;reconcile();} });
+  document.getElementById('k8sDown').addEventListener('click',()=>{ if(desired>1){desired--;reconcile();} });
+  document.getElementById('k8sChaos').addEventListener('click',()=>{ if(pods.length){ const v=pods[Math.floor(Math.random()*pods.length)]; pods=pods.filter(p=>p.id!==v.id); render(); setTimeout(reconcile,500); } });
+  reconcile();
+})();
+
+/* ---------- pipeline steppers ---------- */
+function stepper(pipeId, playId, readoutId){
+  const steps=[...document.querySelectorAll('#'+pipeId+' .step')], btn=document.getElementById(playId), ro=readoutId?document.getElementById(readoutId):null;
+  btn.addEventListener('click',()=>{ steps.forEach(s=>s.classList.remove('active','ok')); let i=0; if(ro)ro.textContent='running…';
+    const t=setInterval(()=>{ if(i>0)steps[i-1].classList.add('ok'); steps.forEach(s=>s.classList.remove('active'));
+      if(i<steps.length){ steps[i].classList.add('active'); i++; } else { clearInterval(t); if(ro)ro.innerHTML='<b>passed</b> — all gates green, deployed'; } },620); });
+}
+stepper('kfpipe','kfPlay',null);
+stepper('pipe','pipePlay','pipeReadout');
+</script>
+</body>
+</html>

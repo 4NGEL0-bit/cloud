@@ -1,8 +1,10 @@
+# Reference DevSecOps pipeline for this project. Manual-trigger only: it needs
+# REGISTRY / SONAR / cluster-credential secrets wired up before it can run.
+# Switch `on:` to push/pull_request once those secrets are configured.
 name: deploy
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 env:
   IMG: ${{ secrets.REGISTRY }}/model-serve:${{ github.sha }}

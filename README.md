@@ -1,40 +1,58 @@
-# Cloud & Infrastructure
+# Cloud &amp; Infrastructure
 
-An interactive, **offline** module on the cloud-native stack — containers, infrastructure as code, orchestration, ML pipelines on Kubernetes, and a secured path from commit to production, portable across more than one cloud. Live demos run in the browser. No install, no server.
+A complete, hands-on cloud project: a containerized machine-learning model
+served on Kubernetes across more than one cloud — self-healing, autoscaling,
+and shipped through an automated DevSecOps pipeline. The repository ships both
+the **runnable source** and an **interactive showcase** of the concepts behind it.
 
-**→ Open [`index.html`](index.html)** for the full module.
+## Showcase (open in a browser)
+
+| Page | What it is |
+| --- | --- |
+| `index.html` | **Course** — interactive cloud-architecture course (service & deployment models, virtualization, networking, storage, security, scaling, resilience), an **Operations** section (day-2: health checks, deploys/rollback, incident response, scaling, security), and a quiz |
+| `project.html` | **Project** — the build, phase by phase, with live demos (K8s self-heal, CI/CD pipeline, autoscaling), and a **Reproduce** section that walks through building it from zero |
+
+## Source layout
+
+```
+app/        FastAPI model server, training script, Dockerfile, tests
+k8s/        Kubernetes manifests: deployment, service, hpa, ingress
+infra/      Terraform: one module provisions a cluster on GCP or AWS
+.github/    CI/CD pipeline (build → scan → test → push → deploy)
+```
+
+## Quickstart (local)
+
+```bash
+cd app
+pip install -r requirements.txt
+python train.py                 # produces model.joblib
+uvicorn app:app --port 8080
+curl localhost:8080/healthz
+curl -X POST localhost:8080/predict \
+  -H "Content-Type: application/json" -d "[5.1,3.5,1.4,0.2]"
+```
+
+## Container
+
+```bash
+docker build -t model-serve:1.0.0 app/
+docker run -p 8080:8080 model-serve:1.0.0
+```
+
+## Provision &amp; deploy
+
+```bash
+cd infra
+terraform init
+terraform apply -var="cloud=gcp" -var="region=europe-west1" -var="gcp_project=<id>"
+# AWS also needs: -var="eks_role_arn=..." -var="node_role_arn=..." -var='subnet_ids=["..."]'
+
+kubectl apply -f ../k8s/
+```
+
+The full walkthrough is the **Reproduce** section of `project.html`; day-2 operations are the **Operations** section of `index.html`.
 
 ---
 
-## What's inside
-
-### Live, interactive demos (pure JavaScript)
-
-| Demo | What it does |
-|------|--------------|
-| **Kubernetes cluster** | A running cluster across two nodes: scale the deployment up and down, click a pod to kill it, and watch the controller **self-heal** back to the desired replica count. |
-| **Pipelines** | Step-through **Kubeflow ML pipeline** (ingest → preprocess → train → evaluate → register → serve) and a secured **DevSecOps CI/CD pipeline** with security gates. |
-
-### Topics
-
-- **Docker** — images vs. containers, layers, and why containers beat VMs for density and start-up (with a sample `Dockerfile`).
-- **Terraform (IaC)** — declaring infrastructure in version-controlled code; `plan` / `apply` / `destroy` (with a sample `main.tf`).
-- **Kubernetes** — declarative orchestration, scheduling, scaling and self-healing.
-- **Kubeflow** — reproducible machine-learning pipelines as containerised steps on the cluster.
-- **Multi-cloud** — the same images, modules and manifests across **AWS, GCP and Oracle Cloud**.
-- **Secured CI/CD** — commit → SAST (SonarQube) → build + SBOM → image scan (Trivy) → `terraform plan` + policy → rolling deploy.
-
----
-
-## Running it
-
-- **Easiest:** open [`index.html`](index.html) directly in any modern browser.
-- Or serve the folder: `python3 -m http.server 8080`, then open `http://localhost:8080`.
-
-Everything runs locally in the browser. The only external request is Google Fonts.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
-
-— G.M.I
+G.M.I

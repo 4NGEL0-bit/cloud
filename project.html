@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Cloud Model Serving — Project</title>
+<meta name="description" content="A hands-on cloud project: a containerized ML model served on Kubernetes across multiple clouds, with self-healing, autoscaling and a DevSecOps CI/CD pipeline. Part of the G.M.I portfolio.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+:root{
+  --bg0:#0a1118; --ink:#e7f0f6; --muted:#93a6b6; --faint:#657789;
+  --accent:#2fb6e8; --accent2:#45d99a; --accent3:#8a7bf0; --accent-deep:#1f93c4;
+  --glass:rgba(16,28,40,.58); --glass-solid:#0f1a24; --glassborder:rgba(47,182,232,.18);
+  --line:rgba(255,255,255,.07);
+  --good:#45d99a; --bad:#ff6b7a; --warn:#f0a94a;
+  --code-bg:rgba(5,9,14,.85); --code-ink:#dce7f0; --code-key:#45d99a; --code-str:#9be3c8; --code-num:#ffb86b; --code-com:#5c6b7a;
+  --mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --topbar:62px;
+}
+:root[data-theme="light"]{
+  --bg0:#eef3f7; --ink:#10242f; --muted:#51697a; --faint:#8aa0b0;
+  --glass:rgba(255,253,250,.7); --glass-solid:#ffffff; --glassborder:rgba(14,143,196,.24);
+  --line:rgba(20,40,55,.1); --code-bg:rgba(12,22,30,.93); --code-com:#7d8ea0;
+  --accent:#0e8fc4; --accent2:#15a877; --accent3:#6b5fd6; --accent-deep:#0b6f98;
+}
+body{background:var(--bg0);color:var(--ink);font:15.5px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:-2;display:block}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(130% 100% at 50% -10%,transparent 50%,rgba(0,0,0,.6) 100%)}
+:root[data-theme="light"] body::after{background:radial-gradient(130% 100% at 50% -10%,transparent 60%,rgba(20,50,70,.12) 100%)}
+code,pre,.mono{font-family:var(--mono)}
+a{color:var(--accent);text-decoration:none}
+::selection{background:var(--accent);color:#06131c}
+*{scrollbar-width:thin;scrollbar-color:var(--accent-deep) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{border-radius:10px;border:2px solid transparent;background-clip:padding-box;background-color:var(--accent-deep)}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
+
+.topbar{height:var(--topbar);display:flex;align-items:center;gap:14px;padding:0 18px;position:relative;z-index:40;
+  background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;flex-shrink:0}
+.brand .mark{width:36px;height:36px;border-radius:9px;background:var(--accent3);color:#fff;display:grid;place-items:center;font:800 14px/1 var(--mono);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 8px 22px -8px var(--accent3)}
+.brand .wm{font:650 15px/1.05 var(--sans);letter-spacing:-.01em}
+.brand .wm small{display:block;font:500 10px/1.3 var(--mono);color:var(--faint);letter-spacing:.03em;margin-top:2px}
+.partnav{display:flex;gap:7px;align-items:center;overflow-x:auto;flex:1;scrollbar-width:none;padding:0 4px}
+.partnav::-webkit-scrollbar{display:none}
+.partnav .pill{flex-shrink:0;padding:7px 13px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;
+  font:600 12.5px/1 var(--sans);letter-spacing:.01em;white-space:nowrap;transition:all .18s}
+.partnav .pill:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.partnav .pill.active{color:#06131c;background:linear-gradient(180deg,var(--accent),var(--accent-deep));border-color:transparent;font-weight:700;box-shadow:0 6px 16px -8px var(--accent)}
+.topbar .right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.progresswrap{display:flex;align-items:center;gap:9px;min-width:110px}
+.progressbar{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden}
+:root[data-theme="light"] .progressbar{background:rgba(0,0,0,.08)}
+.progressbar>span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent-deep),var(--accent));box-shadow:0 0 12px -2px var(--accent)}
+.progresswrap small{font:600 11px/1 var(--mono);color:var(--muted);min-width:28px;text-align:right}
+.sibs{display:flex;gap:4px}
+.sibs a{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;font:600 12px/1 var(--sans);white-space:nowrap}
+.sibs a:hover{color:var(--ink);border-color:var(--glassborder)}
+.lessonsbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;font:600 13px/1 var(--sans);flex-shrink:0}
+.lessonsbtn:hover{border-color:var(--glassborder);background:rgba(255,255,255,.07)}
+.iconbtn{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;flex-shrink:0}
+.iconbtn:hover{color:var(--ink);border-color:var(--glassborder)}
+
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;font:600 13px/1 var(--sans);transition:transform .08s,border-color .15s,background .15s}
+.btn:hover{border-color:var(--glassborder);background:rgba(255,255,255,.07)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,var(--accent),var(--accent-deep));color:#06131c;border-color:transparent;font-weight:700;box-shadow:0 8px 22px -10px var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+
+.stage{height:calc(100% - var(--topbar));position:relative}
+.rail{position:fixed;top:var(--topbar);left:0;bottom:0;width:min(336px,88vw);z-index:47;overflow:hidden auto;padding:16px 12px 48px;
+  background:var(--glass-solid);border-right:1px solid var(--glassborder);transform:translateX(-102%);transition:transform .34s cubic-bezier(.4,0,.2,1)}
+.rail.open{transform:none;box-shadow:28px 0 70px rgba(0,0,0,.55)}
+.rail .railtitle{font:700 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.18em;color:var(--faint);margin:6px 12px 12px}
+.rail .part{font:700 10.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--accent-deep);margin:18px 12px 8px;display:flex;align-items:center;gap:8px}
+.rail .part::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.rail .mod{font:600 11px/1 var(--sans);color:var(--faint);margin:12px 12px 4px}
+.rail a.lesson{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:9px;color:var(--muted);cursor:pointer;font:500 13px/1.3 var(--sans);position:relative}
+.rail a.lesson:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.rail a.lesson.active{color:var(--ink);background:rgba(47,182,232,.1)}
+.rail a.lesson.active::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.rail a.lesson .tick{flex-shrink:0;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;border:1.5px solid var(--line);color:transparent;font-size:10px}
+.rail a.lesson.done .tick{background:var(--good);border-color:var(--good);color:#06130a}
+.rail a.lesson.active .tick{border-color:var(--accent)}
+.rail a.lesson .num{font:600 10px/1 var(--mono);color:var(--faint);margin-left:auto;opacity:.6}
+.rail a.lesson.ref .tick{border:0;color:var(--accent2)}
+
+.reading{height:100%;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.content{flex:1;overflow-y:auto;padding:44px clamp(28px,5vw,80px) 110px}
+.content-inner{max-width:900px;margin:0 auto}
+.lesson-head{position:relative;margin-bottom:28px}
+.lesson-head .ghostnum{position:absolute;right:-6px;top:-30px;font:800 clamp(80px,13vw,150px)/.8 var(--mono);color:rgba(138,123,240,.07);pointer-events:none;user-select:none;z-index:0}
+.lesson-head .crumb{position:relative;z-index:1;display:flex;align-items:center;gap:9px;font:600 12px/1 var(--mono);color:var(--muted);margin-bottom:16px}
+.lesson-head .crumb .dot{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+.lesson-head h1{position:relative;z-index:1;font:680 clamp(30px,4.4vw,50px)/1.06 var(--sans);letter-spacing:-.03em;margin:0}
+.lesson-body{font-size:16px}
+.lesson-body h2{font:650 23px/1.25 var(--sans);letter-spacing:-.015em;margin:34px 0 12px}
+.lesson-body h3{font:600 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--accent-deep);margin:24px 0 8px}
+.lesson-body p{margin:13px 0}
+.lesson-body ul,.lesson-body ol{margin:13px 0 13px 22px;padding:0}
+.lesson-body li{margin:7px 0}.lesson-body li::marker{color:var(--accent-deep)}
+.lesson-body code{background:rgba(47,182,232,.1);color:var(--accent);padding:1px 6px;border-radius:5px;font-size:13.5px}
+:root[data-theme="light"] .lesson-body code{color:var(--accent-deep)}
+.lesson-body b{color:var(--ink)}
+.note{border-left:2px solid var(--accent2);background:linear-gradient(90deg,rgba(69,217,154,.09),transparent);padding:13px 17px;border-radius:0 10px 10px 0;margin:18px 0}
+.note.warn{border-color:var(--warn);background:linear-gradient(90deg,rgba(240,169,74,.09),transparent)}
+.note.bad{border-color:var(--bad);background:linear-gradient(90deg,rgba(255,107,122,.1),transparent)}
+.note.key{border-color:var(--accent);background:linear-gradient(90deg,rgba(47,182,232,.1),transparent)}
+table.tbl{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.tbl tr:last-child td{border-bottom:0}table.tbl th:last-child,table.tbl td:last-child{border-right:0}
+table.tbl th{background:rgba(47,182,232,.06);font:600 12px/1.3 var(--mono);color:var(--accent-deep);text-transform:uppercase;letter-spacing:.05em}
+.codeblock{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden}
+.codeblock .cbhead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.codeblock .cbhead::before{content:"";width:38px;height:9px;background:radial-gradient(circle 4px at 4px 4px,#ff5f57 50%,transparent 52%),radial-gradient(circle 4px at 18px 4px,#febc2e 50%,transparent 52%),radial-gradient(circle 4px at 32px 4px,#28c840 50%,transparent 52%)}
+.codeblock .cbhead .t{color:var(--faint);font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.codeblock pre{margin:0;padding:16px 18px;color:var(--code-ink);font:13.5px/1.75 var(--mono);overflow:auto;white-space:pre}
+.tok-key{color:var(--code-key);font-weight:600}.tok-str{color:var(--code-str)}.tok-num{color:var(--code-num)}.tok-com{color:var(--code-com);font-style:italic}
+.lesson-nav{display:flex;justify-content:space-between;margin-top:50px;gap:10px;padding-top:24px;border-top:1px solid var(--line)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45;opacity:0;visibility:hidden;transition:opacity .3s;backdrop-filter:blur(2px)}
+.scrim.show{opacity:1;visibility:visible}
+
+.demo{margin:20px 0;background:var(--code-bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.demo .dh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.demo .dh .dt{font:700 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(255,255,255,.02)}
+.kpi .v{font:800 22px/1 var(--sans);color:var(--accent)}.kpi .k{font:600 11px/1.3 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+/* arch diagram */
+.arch{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.arch .tier{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.arch .tier .tl{font:700 11px/1 var(--mono);color:var(--accent-deep);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.arch .row{display:flex;gap:8px;flex-wrap:wrap}
+.arch .box{flex:1;min-width:110px;border:1px solid var(--glassborder);border-radius:8px;padding:9px 11px;font:600 12.5px/1.3 var(--sans);background:rgba(47,182,232,.06);text-align:center}
+.arch .box small{display:block;color:var(--faint);font:500 10.5px/1.3 var(--mono);margin-top:3px}
+.arch .cloud{border-color:var(--accent3);background:color-mix(in srgb,var(--accent3) 10%,transparent)}
+/* k8s self-heal */
+.k8s .pods{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0;min-height:60px}
+.pod{width:84px;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center;background:rgba(255,255,255,.02);transition:.25s;position:relative}
+.pod.run{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.pod.term{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);opacity:.5}
+.pod.pending{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);animation:pulse 1s infinite}
+.pod .pn{font:700 11px/1 var(--mono)}.pod .ps{font:600 9.5px/1.2 var(--mono);margin-top:5px;text-transform:uppercase;letter-spacing:.05em}
+.pod.run .ps{color:var(--good)}.pod.term .ps{color:var(--bad)}.pod.pending .ps{color:var(--warn)}
+.pod .dot{width:7px;height:7px;border-radius:50%;position:absolute;top:8px;right:8px}
+.pod.run .dot{background:var(--good);box-shadow:0 0 7px var(--good)}.pod.pending .dot{background:var(--warn)}.pod.term .dot{background:var(--bad)}
+@keyframes pulse{50%{opacity:.5}}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.evlog{font:12px/1.7 var(--mono);color:var(--muted);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:9px;padding:10px 13px;max-height:140px;overflow:auto;margin-top:12px}
+.evlog b{color:var(--accent2)}.evlog .warn{color:var(--warn)}.evlog .bad{color:var(--bad)}
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:0;margin:14px 0}
+.pstage{flex:1;min-width:92px;border:1px solid var(--line);border-top-width:3px;border-top-color:var(--line);padding:11px 9px;text-align:center;background:rgba(255,255,255,.02);position:relative}
+.pstage:first-child{border-radius:9px 0 0 9px}.pstage:last-child{border-radius:0 9px 9px 0}
+.pstage+.pstage{border-left:0}
+.pstage.active{border-top-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+.pstage.pass{border-top-color:var(--good);background:color-mix(in srgb,var(--good) 9%,transparent)}
+.pstage .pi{font-size:16px}.pstage .pl{font:700 10.5px/1.25 var(--sans);margin-top:5px}.pstage .psub{font:500 9px/1.2 var(--mono);color:var(--faint);margin-top:3px}
+.pstage.pass .pl{color:var(--good)}
+/* autoscale */
+.scale .controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.scale input[type=range]{flex:1;min-width:180px;accent-color:var(--accent)}
+.scale .rps{font:800 18px/1 var(--mono);color:var(--accent);min-width:95px}
+.scale .grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;min-height:44px}
+.scale .inst{width:38px;height:38px;border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,transparent);border:1px solid var(--accent);display:grid;place-items:center;color:var(--accent);font-size:15px;animation:pop .25s ease}
+.scale .meta{display:flex;gap:22px;margin-top:14px;font:13px/1 var(--mono);color:var(--muted);flex-wrap:wrap}.scale .meta b{color:var(--ink)}
+.repo{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--glassborder);border-radius:10px;padding:10px 14px;font:600 13px/1 var(--mono);color:var(--ink);background:rgba(47,182,232,.06)}
+
+@media(max-width:900px){ .partnav{display:none} .brand .wm{display:none} .content{padding:30px 20px 100px} .sibs a span{display:none} }
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+.step{display:flex;gap:14px;margin:14px 0;align-items:flex-start}
+.step .sn{flex-shrink:0;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:800 13px/1 var(--mono)}
+.step .st{flex:1}.step .st b{color:var(--ink)}
+.sec{position:relative}
+.sec + .sec{margin-top:40px;padding-top:44px;border-top:1px solid var(--line)}
+.content{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div class="topbar">
+  <div class="brand"><span class="mark">⬡</span><div class="wm">Multi-Cloud Model Serving<small>project · G.M.I</small></div></div>
+  <div class="partnav" id="partnav"></div>
+  <div class="right">
+    <div class="sibs">
+      <a href="index.html" title="Course"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 0 1 6 4h12v15H6a2 2 0 0 0-2 2z"/></svg><span>Course</span></a>
+    </div>
+    <button class="iconbtn" id="themebtn" title="Toggle theme"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <main class="reading"><div class="content" id="content"><div class="content-inner" id="contentInner"></div></div></main>
+</div>
+
+<script>
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escA(s){return esc(s).replace(/"/g,'&quot;');}
+var KW=/\b(resource|provider|module|variable|output|data|terraform|source|apiVersion|kind|metadata|spec|replicas|selector|template|containers|image|ports|strategy|type|minReplicas|maxReplicas|targetCPU|from|import|def|return|app|get|post|FROM|WORKDIR|COPY|RUN|CMD|EXPOSE|ENV|true|false|null|name|steps|run|uses|on|jobs)\b/g;
+function hlWords(s){return esc(s).replace(KW,'<span class="tok-key">$1</span>');}
+function hl(code){var re=/(#[^\n]*|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d+\.?\d*\b)/g;var out='',last=0,m;
+  while((m=re.exec(code))){out+=hlWords(code.slice(last,m.index));
+    if(m[1])out+='<span class="tok-com">'+esc(m[1])+'</span>';else if(m[2])out+='<span class="tok-str">'+esc(m[2])+'</span>';else if(m[3])out+='<span class="tok-num">'+esc(m[3])+'</span>';last=re.lastIndex;}
+  out+=hlWords(code.slice(last));return out;}
+function codeblock(code,title){return '<div class="codeblock"><div class="cbhead"><span class="t">'+(title||'shell')+'</span></div><pre>'+hl(code)+'</pre></div>';}
+
+/* continuous single-scroll presentation — all sections stacked */
+document.getElementById('themebtn').onclick=function(){var r=document.documentElement;var next=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',next);try{localStorage.setItem('cloudlab_theme',next);}catch(e){}};
+try{var t=localStorage.getItem('cloudlab_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}
+
+/* ===== INTERACTIVES ===== */
+var healTimer=null;
+function k8sHealInit(){
+  var root=document.getElementById('k8s');if(!root)return;
+  var podsEl=root.querySelector('.pods'),log=root.querySelector('.evlog');
+  var DESIRED=5,seq=0,pods=[];
+  function mk(st){return {id:++seq,st:st||'run'};}
+  function line(txt,cls){var d=document.createElement('div');d.innerHTML=txt;if(cls)d.className=cls;log.insertBefore(d,log.firstChild);}
+  function paint(){podsEl.innerHTML='';pods.forEach(function(p){var el=document.createElement('div');el.className='pod '+p.st;el.style.animation='pop .25s ease';
+    el.innerHTML='<span class="dot"></span><div class="pn">serve-'+String(p.id).padStart(2,'0')+'</div><div class="ps">'+(p.st==='run'?'Running':p.st==='pending'?'Pending':'Terminating')+'</div>';podsEl.appendChild(el);});
+    root.querySelector('.rc').innerHTML='Running: <b>'+pods.filter(function(p){return p.st==='run';}).length+'</b> / '+DESIRED+' desired';}
+  function reconcile(){var running=pods.filter(function(p){return p.st!=='term';}).length;
+    if(running<DESIRED){var p=mk('pending');pods.push(p);paint();line('<b>control-plane</b> replica '+running+'/'+DESIRED+' → scheduling new pod serve-'+String(p.id).padStart(2,'0'));
+      setTimeout(function(){p.st='run';paint();line('<b>serve-'+String(p.id).padStart(2,'0')+'</b> → Running · endpoint added');},900);}}
+  function kill(){var live=pods.filter(function(p){return p.st==='run';});if(!live.length)return;
+    var v=live[Math.floor(Math.random()*live.length)];v.st='term';paint();line('pod <span class="bad">serve-'+String(v.id).padStart(2,'0')+' killed</span> (node failure / OOM)','');
+    setTimeout(function(){pods=pods.filter(function(p){return p.id!==v.id;});paint();reconcile();},700);}
+  for(var i=0;i<DESIRED;i++)pods.push(mk('run'));paint();line('Deployment <b>model-serve</b> reconciled — '+DESIRED+'/'+DESIRED+' pods Running');
+  root.querySelector('[data-k=kill]').onclick=kill;
+  root.querySelector('[data-k=chaos]').onclick=function(){var b=this;if(healTimer){clearInterval(healTimer);healTimer=null;b.textContent='▶ Chaos: start';return;}b.textContent='⏸ Chaos: stop';healTimer=setInterval(kill,1600);};
+}
+function pipelineInit(){
+  var root=document.getElementById('pipe');if(!root)return;
+  var stages=root.querySelectorAll('.pstage'),log=root.querySelector('.evlog'),btn=root.querySelector('[data-k=run]');
+  var MSG=["commit pushed → webhook","docker build · image baked","SonarQube + Trivy scan · 0 criticals","unit + integration tests green","image signed → pushed to registry","kubectl apply · rollout started","canary 10% · metrics healthy","promoted to 100% · multi-cloud synced"];
+  function run(){stages.forEach(function(s){s.className='pstage';});log.innerHTML='';btn.disabled=true;var i=0;
+    (function step(){if(i>=stages.length){btn.disabled=false;var d=document.createElement('div');d.innerHTML='<b>✓ pipeline complete</b> — deployed to GKE + EKS';log.insertBefore(d,log.firstChild);return;}
+      stages[i].classList.add('active');
+      setTimeout(function(){stages[i].classList.remove('active');stages[i].classList.add('pass');
+        var d=document.createElement('div');d.innerHTML='<b>'+stages[i].dataset.name+'</b> — '+MSG[i];log.insertBefore(d,log.firstChild);i++;step();},650);})();}
+  btn.onclick=run;
+}
+function scaleInit(){
+  var root=document.getElementById('scale');if(!root)return;
+  var rng=root.querySelector('input'),rpsEl=root.querySelector('.rps'),grid=root.querySelector('.grid'),meta=root.querySelector('.meta');
+  var CAP=120,MIN=2,MAX=16,COST=0.08;
+  function render(){var rps=+rng.value;rpsEl.textContent=rps+' req/s';var need=Math.max(MIN,Math.min(MAX,Math.ceil(rps/CAP)));
+    grid.innerHTML='';for(var i=0;i<need;i++){var d=document.createElement('div');d.className='inst';d.textContent='▣';grid.appendChild(d);}
+    var head=Math.round(100*rps/(need*CAP));
+    meta.innerHTML='Replicas: <b>'+need+'</b> / '+MAX+' &nbsp;·&nbsp; Avg CPU: <b>'+Math.min(100,head)+'%</b> &nbsp;·&nbsp; Est: <b>$'+(need*COST).toFixed(2)+'/hr</b>'+(need===MAX&&rps>MAX*CAP?' &nbsp;·&nbsp; <span style="color:var(--warn)">HPA at ceiling — requests queue</span>':'');}
+  rng.addEventListener('input',render);render();
+}
+
+/* ===== PHASES ===== */
+function stepn(nn,txt){return '<div class="step"><span class="sn">'+nn+'</span><div class="st">'+txt+'</div></div>';}
+var LESSONS=[
+{id:'overview',part:'Phase 0 — Overview',module:'The build',title:'What this project is',
+ body:`<p>This project takes a trained machine-learning model and turns it into a <b>production inference service</b> that runs the same way on more than one cloud — self-healing, autoscaling, and shipped through an automated DevSecOps pipeline. It is the course's concepts applied end-to-end on one real workload.</p>
+ <div class="kpis">
+   <div class="kpi"><div class="v">2+</div><div class="k">Clouds (GKE + EKS)</div></div>
+   <div class="kpi"><div class="v">K8s</div><div class="k">Orchestration</div></div>
+   <div class="kpi"><div class="v">IaC</div><div class="k">Terraform provisioned</div></div>
+   <div class="kpi"><div class="v">CI/CD</div><div class="k">DevSecOps gated</div></div>
+ </div>
+ <h2>Why multi-cloud</h2>
+ <p>A single provider is a single point of failure and a single bill. Running the same containerized workload on two managed Kubernetes services proves the deployment is portable, removes lock-in, and allows failover of inference traffic between clouds.</p>
+ <div class="note key"><b>Scope:</b> everything here uses the stack from the course — containers, Kubernetes, Terraform, HPA, CI/CD — on defensible, open tooling. No managed black boxes that hide how it works.</div>`},
+
+{id:'architecture',part:'Phase 0 — Overview',module:'The build',title:'Architecture at a glance',
+ body:`<p>Requests enter through global DNS, land on the nearest cloud's ingress, and are served by an autoscaling pool of model-server pods. The same artifact runs in both clouds.</p>
+ <div class="arch">
+   <div class="tier"><div class="tl">Edge</div><div class="row"><div class="box">Global DNS<small>latency routing + failover</small></div><div class="box">CDN / WAF<small>static + protection</small></div></div></div>
+   <div class="tier"><div class="tl">Clouds (identical deploy)</div><div class="row"><div class="box cloud">GKE (GCP)<small>region A</small></div><div class="box cloud">EKS (AWS)<small>region B</small></div></div></div>
+   <div class="tier"><div class="tl">In-cluster</div><div class="row"><div class="box">Ingress + L7 LB<small>TLS, path routing</small></div><div class="box">model-serve Deployment<small>HPA 2–16 pods</small></div><div class="box">Redis<small>shared state / cache</small></div></div></div>
+   <div class="tier"><div class="tl">Platform</div><div class="row"><div class="box">Terraform<small>cluster + network IaC</small></div><div class="box">CI/CD<small>scan → deploy</small></div><div class="box">Prometheus + Grafana<small>observability</small></div></div></div>
+ </div>
+ <h2>Stack</h2>
+ <table class="tbl"><tr><th>Layer</th><th>Choice</th></tr>
+ <tr><td>Model server</td><td>FastAPI + the trained model, packaged as a container</td></tr>
+ <tr><td>Orchestration</td><td>Kubernetes (GKE + EKS)</td></tr>
+ <tr><td>Provisioning</td><td>Terraform</td></tr>
+ <tr><td>Pipeline</td><td>CI/CD with SonarQube + Trivy gates</td></tr>
+ <tr><td>Observability</td><td>Prometheus + Grafana</td></tr></table>`},
+
+{id:'containerize',part:'Phase 1 — Package',module:'Container',title:'Containerize the model server',
+ body:`<p>The model is wrapped in a small FastAPI service and baked into an image. One artifact, identical in every environment — the foundation of portability.</p>`
+ +codeblock(`from fastapi import FastAPI
+import joblib
+
+app = FastAPI()
+model = joblib.load("model.joblib")
+
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+
+@app.post("/predict")
+def predict(features: list[float]):
+    return {"prediction": model.predict([features])[0]}`,'app.py')
+ +codeblock(`FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8080
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8080"]`,'Dockerfile')
+ +`<div class="note"><b>Health endpoint:</b> <code>/healthz</code> exists so Kubernetes can tell a live pod from a hung one — it drives both the readiness gate and the self-healing in Phase 3.</div>`},
+
+{id:'provision',part:'Phase 2 — Provision',module:'IaC',title:'Provision clusters with Terraform',
+ body:`<p>Both clusters are declared as code, so the environment is reproducible and the two clouds stay in lock-step. The same module is applied with a different provider.</p>`
+ +codeblock(`module "cluster" {
+  source       = "./modules/k8s-cluster"
+  cloud        = var.cloud        # "gcp" | "aws"
+  region       = var.region
+  node_count   = 3
+  machine_type = var.machine_type
+}
+
+output "kubeconfig" {
+  value = module.cluster.kubeconfig
+}`,'main.tf')
+ +`<div class="note key"><b>plan before apply:</b> Terraform's state lets <code>terraform plan</code> show the exact diff — what will be created, changed or destroyed — before anything touches the cloud.</div>
+ <div class="note warn"><b>Drift:</b> once infra is code, manual console changes are drift. Any fix goes through the module and the pipeline, never a click in the console.</div>`},
+
+{id:'orchestrate',part:'Phase 3 — Orchestrate',module:'Kubernetes',title:'Deploy & self-heal on Kubernetes',
+ body:`<p>The service is declared as a Deployment with a desired replica count. The control plane continuously reconciles reality to that number — kill a pod and a replacement is scheduled automatically. Try it:</p>
+ <div class="demo k8s" id="k8s">
+   <div class="dh"><span class="dt">model-serve · live reconciliation</span><span class="rc" style="font:600 12px/1 var(--mono);color:var(--muted)"></span></div>
+   <div class="pods"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-k="kill">✕ Kill a pod</button><button class="btn sm" data-k="chaos">▶ Chaos: start</button></div>
+   <div class="evlog"></div>
+ </div>`
+ +codeblock(`apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-serve
+spec:
+  replicas: 5
+  selector:
+    matchLabels: { app: model-serve }
+  template:
+    metadata:
+      labels: { app: model-serve }
+    spec:
+      containers:
+        - name: serve
+          image: registry/model-serve:1.0.0
+          ports: [ { containerPort: 8080 } ]`,'deployment.yaml')
+ +`<div class="note key"><b>This is the core cloud idea made visible:</b> you declare desired state, the platform holds reality to it. No human restarts a crashed pod — the reconciliation loop does.</div>`,
+ onRender:k8sHealInit},
+
+{id:'serve-scale',part:'Phase 4 — Scale',module:'Autoscaling',title:'Serve & autoscale (HPA)',
+ body:`<p>Inference load is spiky. A HorizontalPodAutoscaler watches CPU and scales the replica count between a floor and ceiling. Drag the load and watch the pool track it:</p>
+ <div class="demo scale" id="scale">
+   <div class="dh"><span class="dt">HorizontalPodAutoscaler · target 70% CPU</span></div>
+   <div class="controls"><span class="rps">0 req/s</span><input type="range" min="0" max="2400" step="40" value="240"></div>
+   <div class="grid"></div>
+   <div class="meta"></div>
+ </div>`
+ +codeblock(`apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: model-serve
+spec:
+  minReplicas: 2
+  maxReplicas: 16
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 70 }`,'hpa.yaml')
+ +`<div class="note"><b>Stateless by design:</b> session/cache state lives in Redis, so any replica can serve any request and the HPA can add or remove pods freely.</div>`,
+ onRender:scaleInit},
+
+{id:'pipeline',part:'Phase 5 — Ship',module:'DevSecOps',title:'DevSecOps CI/CD pipeline',
+ body:`<p>Every commit flows through an automated, security-gated pipeline. Nothing reaches a cluster without passing the scan and test stages. Run it:</p>
+ <div class="demo" id="pipe">
+   <div class="dh"><span class="dt">commit → multi-cloud deploy</span><button class="btn sm primary" data-k="run">▶ Run pipeline</button></div>
+   <div class="pipe">
+     <div class="pstage" data-name="commit"><div class="pi">📥</div><div class="pl">Commit</div><div class="psub">webhook</div></div>
+     <div class="pstage" data-name="build"><div class="pi">🔨</div><div class="pl">Build</div><div class="psub">docker</div></div>
+     <div class="pstage" data-name="scan"><div class="pi">🛡️</div><div class="pl">Scan</div><div class="psub">Sonar+Trivy</div></div>
+     <div class="pstage" data-name="test"><div class="pi">🧪</div><div class="pl">Test</div><div class="psub">unit+int</div></div>
+     <div class="pstage" data-name="push"><div class="pi">📦</div><div class="pl">Push</div><div class="psub">registry</div></div>
+     <div class="pstage" data-name="deploy"><div class="pi">🚀</div><div class="pl">Deploy</div><div class="psub">kubectl</div></div>
+     <div class="pstage" data-name="canary"><div class="pi">🐤</div><div class="pl">Canary</div><div class="psub">10%</div></div>
+     <div class="pstage" data-name="promote"><div class="pi">✅</div><div class="pl">Promote</div><div class="psub">100%</div></div>
+   </div>
+   <div class="evlog"></div>
+ </div>
+ <p>The security gates are the DevSec in DevSecOps — a static-analysis gate (SonarQube) and an image/dependency vulnerability scan (Trivy) that fail the build on a critical finding.</p>`
+ +codeblock(`name: deploy
+on: { push: { branches: [main] } }
+jobs:
+  ship:
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t $IMG .
+      - run: sonar-scanner            # static analysis gate
+      - run: trivy image --exit-code 1 --severity CRITICAL $IMG
+      - run: pytest -q                 # tests gate
+      - run: docker push $IMG
+      - run: kubectl apply -f k8s/`,'.github/workflows/deploy.yml')
+ +`<div class="note"><b>Kubeflow option:</b> for the model side, the same pattern drives a Kubeflow pipeline — retrain, evaluate, register, then roll the new image through this exact deploy path.</div>`,
+ onRender:pipelineInit},
+
+{id:'operate',part:'Phase 6 — Operate',module:'Day-2',title:'Observe, fail over & cost',
+ body:`<p>Once live, the platform is watched, resilient to a cloud outage, and kept cost-aware.</p>
+ <h2>Observe</h2>
+ <p>Prometheus scrapes request rate, latency and error rate; Grafana dashboards and alerts turn an SLO breach into a page. Metrics, logs and traces answer <i>is it healthy</i>, <i>what happened</i> and <i>where the time went</i>.</p>
+ <h2>Fail over</h2>
+ <p>Global DNS health-checks both clouds. If one region's ingress fails its check, traffic shifts to the other cloud — the portable deployment is what makes this possible.</p>
+ <h2>Cost</h2>
+ <table class="tbl"><tr><th>Lever</th><th>Applied</th></tr>
+ <tr><td>Autoscaling floor</td><td>Scale to 2 replicas off-peak</td></tr>
+ <tr><td>Spot / preemptible</td><td>Burst replicas on interruptible nodes</td></tr>
+ <tr><td>Egress awareness</td><td>Keep model + cache traffic in-region</td></tr></table>
+ <div class="note key"><b>The loop closes here:</b> virtualization, containers, Kubernetes, scaling, security and CI/CD from the course all run together on one workload — the point of the whole build.</div>`},
+
+{id:'recap',ref:true,part:'Reference',module:'Reference',title:'📦 Build recap',
+ body:`<p>The project in one screen. The step-by-step to reproduce it is on the Guide; day-2 operations are on the Playbook.</p>
+ <table class="tbl"><tr><th>Phase</th><th>Output</th></tr>
+ <tr><td>1 · Package</td><td>FastAPI model server as a container image</td></tr>
+ <tr><td>2 · Provision</td><td>GKE + EKS clusters via one Terraform module</td></tr>
+ <tr><td>3 · Orchestrate</td><td>Self-healing Deployment (reconciliation loop)</td></tr>
+ <tr><td>4 · Scale</td><td>HPA 2–16 replicas on CPU, stateless pods</td></tr>
+ <tr><td>5 · Ship</td><td>DevSecOps pipeline: scan + test gated, canary rollout</td></tr>
+ <tr><td>6 · Operate</td><td>Prometheus/Grafana, cross-cloud DNS failover, FinOps</td></tr></table>
+ <h2>Repository</h2>
+ <p><span class="repo"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>github.com/4NGEL0-bit/cloud</span></p>`},
+
+{id:'g-prereq',part:'Phase 7 — Reproduce',module:'Prerequisites',title:'Prerequisites',
+ body:`<p>This guide reproduces the platform end to end. Everything below is open tooling and runs on a laptop plus free-tier cloud accounts.</p>
+ <table class="tbl"><tr><th>Tool</th><th>Used for</th></tr>
+ <tr><td><code>git</code>, <code>docker</code></td><td>Clone and containerize</td></tr>
+ <tr><td><code>terraform</code></td><td>Provision clusters as code</td></tr>
+ <tr><td><code>kubectl</code> + cloud CLIs</td><td>Deploy and operate</td></tr>
+ <tr><td><code>python 3.12</code></td><td>Run the model server locally</td></tr>
+ <tr><td>GCP + AWS accounts</td><td>GKE + EKS targets</td></tr></table>
+ <div class="note warn"><b>Cost note:</b> managed Kubernetes and load balancers bill while running. Tear down with <code>terraform destroy</code> when done to avoid charges.</div>
+ <div class="note key"><b>Shortcut:</b> you can do Steps 1–2 (local run + container) with only Docker — no cloud account — to see the service work before provisioning anything.</div>`},
+
+{id:'g-clone',part:'Phase 7 — Reproduce',module:'Run it locally',title:'Clone & run locally',
+ body:`<p>Start by running the model server on your machine to confirm it works before any cloud is involved.</p>`
+ +stepn('1','<b>Clone the repository.</b>')
+ +codeblock(`git clone https://github.com/4NGEL0-bit/cloud.git
+cd cloud/app`,'clone')
+ +stepn('2','<b>Install dependencies, train the model, and run the API.</b>')
+ +codeblock(`pip install -r requirements.txt
+python train.py                 # produces model.joblib
+uvicorn app:app --host 0.0.0.0 --port 8080`,'run')
+ +stepn('3','<b>Hit the endpoints</b> in another terminal.')
+ +codeblock(`curl localhost:8080/healthz
+curl -X POST localhost:8080/predict \\
+  -H "Content-Type: application/json" -d "[5.1,3.5,1.4,0.2]"`,'test')
+ +`<div class="note"><b>Checkpoint:</b> <code>/healthz</code> returns <code>ok</code> and <code>/predict</code> returns a prediction. The service is working — now make it portable.</div>`},
+
+{id:'g-build',part:'Phase 7 — Reproduce',module:'Container',title:'Build the container image',
+ body:`<p>Package the service so it runs identically everywhere.</p>`
+ +stepn('1','<b>Build the image</b> from the provided Dockerfile.')
+ +codeblock(`docker build -t model-serve:1.0.0 .`,'build')
+ +stepn('2','<b>Run the container</b> and verify it behaves like the local run.')
+ +codeblock(`docker run -p 8080:8080 model-serve:1.0.0
+curl localhost:8080/healthz`,'run')
+ +stepn('3','<b>Push to a registry</b> both clouds can pull from.')
+ +codeblock(`docker tag model-serve:1.0.0 <registry>/model-serve:1.0.0
+docker push <registry>/model-serve:1.0.0`,'push')
+ +`<div class="note key"><b>Checkpoint:</b> the same image tag now exists in a registry. Every later step deploys this exact artifact — no rebuilds per environment.</div>`},
+
+{id:'g-provision',part:'Phase 7 — Reproduce',module:'Terraform',title:'Provision clusters with Terraform',
+ body:`<p>Create both managed Kubernetes clusters from one module.</p>`
+ +stepn('1','<b>Initialize</b> and set credentials for each cloud (via the cloud CLIs).')
+ +codeblock(`cd ../infra
+terraform init`,'init')
+ +stepn('2','<b>Plan</b> — review exactly what will be created before applying.')
+ +codeblock(`terraform plan -var="cloud=gcp" -var="region=europe-west1"`,'plan')
+ +stepn('3','<b>Apply</b> for each cloud to stand up the clusters.')
+ +codeblock(`terraform apply -var="cloud=gcp" -var="region=europe-west1"
+terraform apply -var="cloud=aws" -var="region=eu-west-1"`,'apply')
+ +`<div class="note warn"><b>Always read the plan.</b> <code>apply</code> changes real, billable infrastructure. Confirm the resource counts match expectations first.</div>`},
+
+{id:'g-deploy',part:'Phase 7 — Reproduce',module:'Kubernetes',title:'Deploy to both clusters',
+ body:`<p>Apply the same manifests to each cluster and confirm the pods come up.</p>`
+ +stepn('1','<b>Point kubectl at a cluster</b> and apply the manifests.')
+ +codeblock(`kubectl config use-context gke
+kubectl apply -f k8s/          # deployment, service, hpa, ingress`,'deploy-gke')
+ +stepn('2','<b>Repeat for the second cloud.</b>')
+ +codeblock(`kubectl config use-context eks
+kubectl apply -f k8s/`,'deploy-eks')
+ +stepn('3','<b>Verify</b> pods are Running and the service has an address.')
+ +codeblock(`kubectl get pods -l app=model-serve
+kubectl get svc model-serve
+kubectl get hpa model-serve`,'verify')
+ +`<div class="note key"><b>Checkpoint:</b> five pods Running in each cluster, an external address per service, and an HPA showing 2–16 bounds. Self-healing is now live — the Project page shows it in action.</div>`},
+
+{id:'g-cicd',part:'Phase 7 — Reproduce',module:'CI/CD',title:'Wire the DevSecOps pipeline',
+ body:`<p>Replace manual deploys with the gated pipeline so every commit ships the same way.</p>`
+ +stepn('1','<b>Add the workflow</b> (build → scan → test → push → deploy) to the repo.')
+ +codeblock(`name: deploy
+on: { push: { branches: [main] } }
+jobs:
+  ship:
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t $IMG .
+      - run: sonar-scanner
+      - run: trivy image --exit-code 1 --severity CRITICAL $IMG
+      - run: pytest -q
+      - run: docker push $IMG
+      - run: kubectl apply -f k8s/`,'.github/workflows/deploy.yml')
+ +stepn('2','<b>Store secrets</b> (registry + kubeconfig + cloud creds) in the CI secret store — never in the repo.')
+ +stepn('3','<b>Push a commit</b> and watch the pipeline run end to end.')
+ +`<div class="note warn"><b>The gates are the point:</b> the Trivy and SonarQube steps fail the build on a critical finding, so a vulnerable image never reaches a cluster. Don't disable them to "get it green".</div>`},
+
+{id:'g-verify',part:'Phase 7 — Reproduce',module:'Observe',title:'Observe, test & tear down',
+ body:`<p>Confirm the platform behaves under load and across a failure, then clean up.</p>`
+ +stepn('1','<b>Load test</b> and watch the HPA add replicas.')
+ +codeblock(`# generate load, then:
+kubectl get hpa model-serve -w`,'loadtest')
+ +stepn('2','<b>Kill a pod</b> and confirm it is replaced automatically.')
+ +codeblock(`kubectl delete pod <pod>
+kubectl get pods -l app=model-serve -w   # a new pod appears`,'self-heal')
+ +stepn('3','<b>Simulate failover</b> by shifting DNS weight to one cloud; confirm it serves alone.')
+ +stepn('4','<b>Tear down</b> to stop billing when finished.')
+ +codeblock(`terraform destroy -var="cloud=gcp" -var="region=europe-west1"
+terraform destroy -var="cloud=aws" -var="region=eu-west-1"`,'destroy')
+ +`<div class="note key"><b>Done:</b> a containerized model, provisioned by code, self-healing and autoscaling on two clouds, shipped by a gated pipeline — the full stack reproduced from zero.</div>`},
+
+{id:'g-trouble',ref:true,part:'Phase 7 — Reproduce',module:'Reference',title:'🛠️ Troubleshooting',
+ body:`<p>The snags that come up most, and the fix.</p>
+ <table class="tbl"><tr><th>Symptom</th><th>Likely cause → fix</th></tr>
+ <tr><td><code>ImagePullBackOff</code></td><td>Registry auth / wrong tag → check pull secret and image name</td></tr>
+ <tr><td><code>CrashLoopBackOff</code></td><td>App error or OOM → <code>kubectl logs --previous</code>, raise memory</td></tr>
+ <tr><td>Pods <code>Pending</code></td><td>No node capacity → cluster autoscaler / add node pool</td></tr>
+ <tr><td><code>terraform apply</code> fails</td><td>Creds/quota → check cloud CLI auth and region quota</td></tr>
+ <tr><td>No external IP on service</td><td>LB still provisioning → wait, then re-check <code>get svc</code></td></tr>
+ <tr><td>Pipeline fails at scan</td><td>Critical CVE → patch dependency/base image, don't bypass</td></tr></table>
+ <div class="note">Operating the running platform (incidents, scaling, rollback) is covered in the <b>Playbook</b>; the concepts behind each step are in the <b>Course</b>.</div>`}
+];
+
+/* ---------- bg ---------- */
+var REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function(){
+  var cv=document.getElementById('bg'),cx=cv.getContext('2d');var W,H,DPR,t=0,mx=.5,my=.4,tx=.5,ty=.4,noise;
+  function hexRGB(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c}).join('');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+  function accent(){return hexRGB((getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#2fb6e8').trim());}
+  function light(){return document.documentElement.getAttribute('data-theme')==='light';}
+  function mkNoise(){var nc=document.createElement('canvas');nc.width=nc.height=160;var c=nc.getContext('2d'),d=c.createImageData(160,160),i;for(i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}c.putImageData(d,0,0);noise=nc;}
+  function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.width=Math.floor(innerWidth*DPR);H=cv.height=Math.floor(innerHeight*DPR);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
+  function draw(){var a=accent(),lg=light();cx.clearRect(0,0,W,H);
+    var lines=30,gap=H/lines,px=(mx-.5),py=(my-.5);
+    for(var i=0;i<lines;i++){var base=i*gap,depth=i/lines,amp=(26+depth*60)*DPR,amp2=(10+depth*22)*DPR;cx.beginPath();
+      for(var x=0;x<=W;x+=10*DPR){var xn=x/W;var y=base+Math.sin(xn*6.2+t*0.6+i*0.35)*amp+Math.sin(xn*13.0-t*0.9+i*0.6)*amp2+py*70*DPR*(0.4+depth)+Math.sin(xn*3.0+px*3.0+t*0.3)*px*90*DPR;if(x===0)cx.moveTo(x,y);else cx.lineTo(x,y);}
+      cx.strokeStyle='rgba('+a[0]+','+a[1]+','+a[2]+','+((lg?0.05:0.10)*(0.25+depth))+')';cx.lineWidth=(0.6+depth*0.9)*DPR;cx.stroke();}
+    var gx=mx*W,gy=my*H,rr=Math.max(W,H)*0.42;var g=cx.createRadialGradient(gx,gy,0,gx,gy,rr);
+    g.addColorStop(0,'rgba('+a[0]+','+a[1]+','+a[2]+','+(lg?0.06:0.09)+')');g.addColorStop(1,'rgba('+a[0]+','+a[1]+','+a[2]+',0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    if(noise){cx.globalAlpha=lg?0.035:0.05;cx.globalCompositeOperation=lg?'multiply':'overlay';for(var yy=0;yy<H;yy+=160){for(var xx=0;xx<W;xx+=160){cx.drawImage(noise,xx,yy);}}cx.globalAlpha=1;cx.globalCompositeOperation='source-over';}}
+  function loop(){t+=0.016;mx+=(tx-mx)*0.05;my+=(ty-my)*0.05;draw();requestAnimationFrame(loop);}
+  window.addEventListener('resize',resize);window.addEventListener('pointermove',function(e){tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;});
+  mkNoise();resize();if(REDUCE){draw();}else{loop();}
+})();
+
+function partLabel(p){var s=String(p);var m=s.split(/[—-]/);return (m.length>1?m[m.length-1]:s).trim();}
+function partList(){var out=[],seen={};LESSONS.forEach(function(L){if(!seen[L.part]){seen[L.part]=1;out.push(L.part);}});return out;}
+function firstIdOfPart(p){for(var i=0;i<LESSONS.length;i++){if(LESSONS[i].part===p)return LESSONS[i].id;}return LESSONS[0].id;}
+function renderAll(){var h='',n=0;
+  LESSONS.forEach(function(L){
+    var gn=L.ref?'':('<div class="ghostnum">'+String(++n).padStart(2,'0')+'</div>');
+    h+='<section class="sec" id="sec-'+L.id+'" data-part="'+escA(L.part)+'">'
+      +'<div class="lesson-head">'+gn+'<div class="crumb">'+esc(L.part)+'<span class="dot"></span>'+esc(L.module)+'</div><h1>'+esc(L.title)+'</h1></div>'
+      +'<div class="lesson-body">'+L.body+'</div></section>';});
+  document.getElementById('contentInner').innerHTML=h;
+  LESSONS.forEach(function(L){if(L.onRender)L.onRender();});}
+function renderPartNav(){var el=document.getElementById('partnav');if(!el)return;el.innerHTML=partList().map(function(p){return '<button class="pill" data-part="'+escA(p)+'" onclick="scrollToPart(this.getAttribute(\'data-part\'))">'+esc(partLabel(p))+'</button>';}).join('');}
+function scrollToPart(p){var el=document.getElementById('sec-'+firstIdOfPart(p));if(!el)return;var c=document.getElementById('content');var y=el.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-16;c.scrollTo({top:y,behavior:'smooth'});}
+window.scrollToPart=scrollToPart;
+function initSpy(){var c=document.getElementById('content');var secs=[].slice.call(document.querySelectorAll('.sec'));
+  function onScroll(){var crect=c.getBoundingClientRect(),cur=secs[0];secs.forEach(function(s){if(s.getBoundingClientRect().top-crect.top<=150)cur=s;});
+    if(cur){var part=cur.getAttribute('data-part');document.querySelectorAll('#partnav .pill').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-part')===part);});}}
+  c.addEventListener('scroll',onScroll);onScroll();}
+renderAll();renderPartNav();initSpy();
+</script>
+</body>
+</html>

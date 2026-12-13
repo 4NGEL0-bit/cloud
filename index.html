@@ -1,312 +1,962 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cloud &amp; Infrastructure</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud &amp; Infrastructure — Course</title>
+<meta name="description" content="A complete interactive cloud-architecture course: service & deployment models, virtualization, containers, Kubernetes, networking, storage, databases, security, scaling, serverless, DevOps, resilience and cost. Part of the G.M.I portfolio.">
 <style>
-  :root {
-    --bg: #0a1118; --bg2: #0f1a24; --panel: #122230; --panel2: #16293a;
-    --ink: #e7f0f6; --muted: #93a6b6; --line: #223646;
-    --accent: #2fb6e8; --accent2: #45d99a; --accent3: #8a7bf0;
-    --warn: #f0a94a; --good: #45d99a; --bad: #ff6b7a;
-    --radius: 14px; --shadow: 0 10px 30px rgba(0,0,0,.4);
-  }
-  [data-theme="light"] {
-    --bg: #f3f7fa; --bg2: #e9f1f6; --panel: #ffffff; --panel2: #f2f8fb;
-    --ink: #10242f; --muted: #51697a; --line: #dbe7ee;
-    --accent: #0e8fc4; --accent2: #15a877; --accent3: #6a5cd8;
-    --shadow: 0 10px 30px rgba(20,60,80,.10);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-  code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
-  a { color: var(--accent); text-decoration: none; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+:root{
+  --bg0:#0a1118; --ink:#e7f0f6; --muted:#93a6b6; --faint:#657789;
+  --accent:#2fb6e8; --accent2:#45d99a; --accent3:#8a7bf0; --accent-deep:#1f93c4;
+  --glass:rgba(16,28,40,.58); --glass-solid:#0f1a24; --glassborder:rgba(47,182,232,.18);
+  --line:rgba(255,255,255,.07);
+  --good:#45d99a; --bad:#ff6b7a; --warn:#f0a94a;
+  --code-bg:rgba(5,9,14,.85); --code-ink:#dce7f0; --code-key:#45d99a; --code-str:#9be3c8; --code-num:#ffb86b; --code-com:#5c6b7a;
+  --mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --topbar:62px;
+}
+:root[data-theme="light"]{
+  --bg0:#eef3f7; --ink:#10242f; --muted:#51697a; --faint:#8aa0b0;
+  --glass:rgba(255,253,250,.7); --glass-solid:#ffffff; --glassborder:rgba(14,143,196,.24);
+  --line:rgba(20,40,55,.1); --code-bg:rgba(12,22,30,.93); --code-com:#7d8ea0;
+  --accent:#0e8fc4; --accent2:#15a877; --accent3:#6b5fd6; --accent-deep:#0b6f98;
+}
+body{background:var(--bg0);color:var(--ink);font:15.5px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:-2;display:block}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(130% 100% at 50% -10%,transparent 50%,rgba(0,0,0,.6) 100%)}
+:root[data-theme="light"] body::after{background:radial-gradient(130% 100% at 50% -10%,transparent 60%,rgba(20,50,70,.12) 100%)}
+code,pre,.mono{font-family:var(--mono)}
+a{color:var(--accent);text-decoration:none}
+.hidden{display:none !important}
+::selection{background:var(--accent);color:#06131c}
+*{scrollbar-width:thin;scrollbar-color:var(--accent-deep) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{border-radius:10px;border:2px solid transparent;background-clip:padding-box;background-color:var(--accent-deep)}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
 
-  header.top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 18px; padding: 12px 22px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-  .brand { font-weight: 800; letter-spacing: .3px; display: flex; align-items: center; gap: 10px; }
-  .brand .tag { font-size: 11px; font-weight: 700; color: var(--bg); background: var(--accent2); padding: 2px 8px; border-radius: 999px; letter-spacing: .5px; }
-  nav.sections { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
-  nav.sections a { font-size: 13px; font-weight: 600; color: var(--muted); padding: 7px 11px; border-radius: 9px; }
-  nav.sections a:hover { color: var(--ink); background: var(--panel2); }
-  .theme-btn { background: var(--panel); border: 1px solid var(--line); color: var(--ink); width: 38px; height: 34px; border-radius: 9px; cursor: pointer; font-size: 15px; }
+.topbar{height:var(--topbar);display:flex;align-items:center;gap:14px;padding:0 18px;position:relative;z-index:40;
+  background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;flex-shrink:0}
+.brand .mark{width:36px;height:36px;border-radius:9px;background:var(--accent);color:#06131c;display:grid;place-items:center;font:800 15px/1 var(--mono);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 8px 22px -8px var(--accent)}
+.brand .wm{font:650 15px/1.05 var(--sans);letter-spacing:-.01em}
+.brand .wm small{display:block;font:500 10px/1.3 var(--mono);color:var(--faint);letter-spacing:.03em;margin-top:2px}
+.partnav{display:flex;gap:7px;align-items:center;overflow-x:auto;flex:1;scrollbar-width:none;padding:0 4px}
+.partnav::-webkit-scrollbar{display:none}
+.partnav .pill{flex-shrink:0;padding:7px 13px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;
+  font:600 12.5px/1 var(--sans);letter-spacing:.01em;white-space:nowrap;transition:all .18s}
+.partnav .pill:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.partnav .pill.active{color:#06131c;background:linear-gradient(180deg,var(--accent),var(--accent-deep));border-color:transparent;font-weight:700;box-shadow:0 6px 16px -8px var(--accent)}
+.topbar .right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.progresswrap{display:flex;align-items:center;gap:9px;min-width:110px}
+.progressbar{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden}
+:root[data-theme="light"] .progressbar{background:rgba(0,0,0,.08)}
+.progressbar>span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent-deep),var(--accent));box-shadow:0 0 12px -2px var(--accent)}
+.progresswrap small{font:600 11px/1 var(--mono);color:var(--muted);min-width:28px;text-align:right}
+.sibs{display:flex;gap:4px}
+.sibs a{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;font:600 12px/1 var(--sans);white-space:nowrap}
+.sibs a:hover{color:var(--ink);border-color:var(--glassborder)}
+.lessonsbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;font:600 13px/1 var(--sans);flex-shrink:0}
+.lessonsbtn:hover{border-color:var(--glassborder);background:rgba(255,255,255,.07)}
+.iconbtn{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;flex-shrink:0}
+.iconbtn:hover{color:var(--ink);border-color:var(--glassborder)}
 
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
-  section.band { padding: 60px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 64px; }
-  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent2); }
-  h1 { font-size: clamp(30px, 5vw, 50px); font-weight: 800; line-height: 1.08; letter-spacing: -.5px; margin: 10px 0; }
-  h2 { font-size: clamp(23px, 3.4vw, 32px); font-weight: 800; letter-spacing: -.3px; margin: 6px 0 4px; }
-  h3 { font-size: 17px; font-weight: 700; margin: 2px 0; }
-  p.lead { font-size: 18px; color: var(--muted); max-width: 68ch; }
-  p { max-width: 72ch; }
-  .muted { color: var(--muted); }
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;font:600 13px/1 var(--sans);transition:transform .08s,border-color .15s,background .15s}
+.btn:hover{border-color:var(--glassborder);background:rgba(255,255,255,.07)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,var(--accent),var(--accent-deep));color:#06131c;border-color:transparent;font-weight:700;box-shadow:0 8px 22px -10px var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn.qopt{justify-content:flex-start;width:100%;text-align:left}
 
-  .hero { background: radial-gradient(1100px 500px at 15% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), radial-gradient(900px 500px at 95% 0%, color-mix(in srgb, var(--accent3) 16%, transparent), transparent 55%); }
-  .hero .stats { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 26px; }
-  .hero .stat b { font-size: 26px; font-weight: 800; display: block; }
-  .hero .stat span { font-size: 12.5px; color: var(--muted); }
+.stage{height:calc(100% - var(--topbar));position:relative}
+.rail{position:fixed;top:var(--topbar);left:0;bottom:0;width:min(336px,88vw);z-index:47;overflow:hidden auto;padding:16px 12px 48px;
+  background:var(--glass-solid);border-right:1px solid var(--glassborder);transform:translateX(-102%);transition:transform .34s cubic-bezier(.4,0,.2,1)}
+.rail.open{transform:none;box-shadow:28px 0 70px rgba(0,0,0,.55)}
+.rail .railtitle{font:700 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.18em;color:var(--faint);margin:6px 12px 12px}
+.rail .part{font:700 10.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--accent-deep);margin:18px 12px 8px;display:flex;align-items:center;gap:8px}
+.rail .part::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.rail .mod{font:600 11px/1 var(--sans);color:var(--faint);margin:12px 12px 4px}
+.rail a.lesson{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:9px;color:var(--muted);cursor:pointer;font:500 13px/1.3 var(--sans);position:relative}
+.rail a.lesson:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.rail a.lesson.active{color:var(--ink);background:rgba(47,182,232,.1)}
+.rail a.lesson.active::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.rail a.lesson .tick{flex-shrink:0;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;border:1.5px solid var(--line);color:transparent;font-size:10px}
+.rail a.lesson.done .tick{background:var(--good);border-color:var(--good);color:#06130a}
+.rail a.lesson.active .tick{border-color:var(--accent)}
+.rail a.lesson .num{font:600 10px/1 var(--mono);color:var(--faint);margin-left:auto;opacity:.6}
+.rail a.lesson.ref .tick{border:0;color:var(--accent2)}
 
-  .grid { display: grid; gap: 18px; }
-  @media (min-width: 760px) { .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3,1fr); } .g4 { grid-template-columns: repeat(4,1fr); } }
+.reading{height:100%;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.content{flex:1;overflow-y:auto;padding:44px clamp(28px,5vw,80px) 110px}
+.content-inner{max-width:900px;margin:0 auto}
+.lesson-head{position:relative;margin-bottom:28px}
+.lesson-head .ghostnum{position:absolute;right:-6px;top:-30px;font:800 clamp(80px,13vw,150px)/.8 var(--mono);color:rgba(47,182,232,.06);pointer-events:none;user-select:none;z-index:0}
+:root[data-theme="light"] .lesson-head .ghostnum{color:rgba(14,143,196,.08)}
+.lesson-head .crumb{position:relative;z-index:1;display:flex;align-items:center;gap:9px;font:600 12px/1 var(--mono);color:var(--muted);margin-bottom:16px}
+.lesson-head .crumb .dot{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+.lesson-head h1{position:relative;z-index:1;font:680 clamp(30px,4.4vw,50px)/1.06 var(--sans);letter-spacing:-.03em;margin:0}
+.lesson-body{font-size:16px}
+.lesson-body h2{font:650 23px/1.25 var(--sans);letter-spacing:-.015em;margin:34px 0 12px}
+.lesson-body h3{font:600 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--accent-deep);margin:24px 0 8px}
+.lesson-body p{margin:13px 0}
+.lesson-body ul,.lesson-body ol{margin:13px 0 13px 22px;padding:0}
+.lesson-body li{margin:7px 0}.lesson-body li::marker{color:var(--accent-deep)}
+.lesson-body code{background:rgba(47,182,232,.1);color:var(--accent);padding:1px 6px;border-radius:5px;font-size:13.5px}
+:root[data-theme="light"] .lesson-body code{color:var(--accent-deep)}
+.lesson-body b{color:var(--ink)}
+.note{border-left:2px solid var(--accent2);background:linear-gradient(90deg,rgba(69,217,154,.09),transparent);padding:13px 17px;border-radius:0 10px 10px 0;margin:18px 0}
+.note.warn{border-color:var(--warn);background:linear-gradient(90deg,rgba(240,169,74,.09),transparent)}
+.note.bad{border-color:var(--bad);background:linear-gradient(90deg,rgba(255,107,122,.1),transparent)}
+.note.key{border-color:var(--accent);background:linear-gradient(90deg,rgba(47,182,232,.1),transparent)}
+table.tbl{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.tbl tr:last-child td{border-bottom:0}table.tbl th:last-child,table.tbl td:last-child{border-right:0}
+table.tbl th{background:rgba(47,182,232,.06);font:600 12px/1.3 var(--mono);color:var(--accent-deep);text-transform:uppercase;letter-spacing:.05em}
+.codeblock{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden}
+.codeblock .cbhead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.codeblock .cbhead::before{content:"";width:38px;height:9px;background:radial-gradient(circle 4px at 4px 4px,#ff5f57 50%,transparent 52%),radial-gradient(circle 4px at 18px 4px,#febc2e 50%,transparent 52%),radial-gradient(circle 4px at 32px 4px,#28c840 50%,transparent 52%)}
+.codeblock .cbhead .t{color:var(--faint);font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.codeblock pre{margin:0;padding:16px 18px;color:var(--code-ink);font:13.5px/1.75 var(--mono);overflow:auto;white-space:pre}
+.tok-key{color:var(--code-key);font-weight:600}.tok-str{color:var(--code-str)}.tok-num{color:var(--code-num)}.tok-com{color:var(--code-com);font-style:italic}
+.lesson-nav{display:flex;justify-content:space-between;margin-top:50px;gap:10px;padding-top:24px;border-top:1px solid var(--line)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45;opacity:0;visibility:hidden;transition:opacity .3s;backdrop-filter:blur(2px)}
+.scrim.show{opacity:1;visibility:visible}
 
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
-  .lab { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-top: 20px; }
-  .lab .labhead { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
-  .lab .num { width: 30px; height: 30px; flex: none; border-radius: 9px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--bg); background: var(--accent); }
-  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 14px; }
-  button.btn { background: var(--accent); border: 0; padding: 9px 16px; border-radius: 9px; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; color:#031; }
-  button.btn.ghost { background: var(--panel2); color: var(--ink); border: 1px solid var(--line); }
-  button.btn:active { transform: translateY(1px); }
-  .readout { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); margin-top: 12px; }
-  .readout b { color: var(--ink); }
-  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); margin: 2px 3px 2px 0; }
-  .tagrow { margin-top: 12px; }
-  .note { font-size: 13px; color: var(--muted); background: var(--panel2); border-left: 3px solid var(--accent2); padding: 10px 14px; border-radius: 0 8px 8px 0; margin-top: 14px; }
-  .note b { color: var(--ink); }
-  pre.code { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.55; margin-top: 14px; color: var(--ink); }
-  pre.code .c { color: var(--muted); } pre.code .k { color: var(--accent); } pre.code .s { color: var(--accent2); }
+/* interactive shells */
+.demo{margin:20px 0;background:var(--code-bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.seg{display:inline-flex;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{font:700 13px/1 var(--sans);border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#06131c}
+/* responsibility matrix */
+.rm .stack{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.rm .layer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:9px;border:1px solid var(--line);font:600 13.5px/1 var(--sans);transition:.25s}
+.rm .layer .who{font:700 10.5px/1 var(--mono);padding:3px 9px;border-radius:999px}
+.rm .layer.you{background:color-mix(in srgb,var(--accent3) 16%,transparent);border-color:var(--accent3)}
+.rm .layer.you .who{background:var(--accent3);color:#fff}
+.rm .layer.prov{background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.rm .layer.prov .who{background:var(--accent);color:#06131c}
+.legend{display:flex;gap:18px;margin-top:14px;font:12px/1 var(--sans);color:var(--muted);flex-wrap:wrap}
+.legend b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.summ{font:12.5px/1.55 var(--mono);color:var(--muted);margin-top:14px}.summ b{color:var(--ink)}
+/* CAP */
+.cap .chips{display:flex;gap:10px;flex-wrap:wrap}
+.cap .chip{flex:1;min-width:150px;border:1px solid var(--line);border-radius:11px;padding:14px;cursor:pointer;text-align:center;transition:.2s;background:rgba(255,255,255,.02)}
+.cap .chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 0 0 1px var(--accent) inset}
+.cap .chip .ca{font:800 15px/1 var(--sans)}.cap .chip .cd{font:12px/1.4 var(--sans);color:var(--muted);margin-top:6px}
+.cap .verdict{margin-top:16px;padding:14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.02);font-size:14px}
+.cap .verdict b{color:var(--accent)}
+/* load balancer */
+.lb .flow{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:16px}
+.lb .reqs,.lb .pools{display:flex;flex-direction:column;gap:7px}
+.lb .req{border:1px solid var(--line);border-radius:8px;padding:8px 11px;font:600 12px/1.3 var(--mono);background:rgba(255,255,255,.02)}
+.lb .req small{color:var(--faint);font-weight:500}
+.lb .lbbox{width:54px;height:54px;border-radius:12px;background:var(--accent);color:#06131c;display:grid;place-items:center;font:800 11px/1 var(--mono);justify-self:center}
+.lb .pool{border:1px dashed var(--line);border-radius:9px;padding:9px 11px;font:700 12px/1.2 var(--sans)}
+.lb .pool small{display:block;font:500 11px/1.4 var(--mono);color:var(--faint);margin-top:3px;min-height:14px}
+.lb .pool.hit{border-style:solid;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+/* autoscale */
+.scale .controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.scale input[type=range]{flex:1;min-width:180px;accent-color:var(--accent)}
+.scale .rps{font:800 18px/1 var(--mono);color:var(--accent);min-width:90px}
+.scale .grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;min-height:44px}
+.scale .inst{width:38px;height:38px;border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,transparent);border:1px solid var(--accent);display:grid;place-items:center;color:var(--accent);font-size:15px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.scale .meta{display:flex;gap:22px;margin-top:14px;font:13px/1 var(--mono);color:var(--muted);flex-wrap:wrap}.scale .meta b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(255,255,255,.02)}
+.kpi .v{font:800 22px/1 var(--sans);color:var(--accent)}.kpi .k{font:600 11px/1.3 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
 
-  /* k8s cluster */
-  .cluster { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-  .node { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-  .node .nhead { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .pods { display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; }
-  .pod { width: 46px; height: 40px; border-radius: 8px; background: color-mix(in srgb, var(--accent2) 22%, var(--panel)); border: 1px solid var(--accent2); display: grid; place-items: center; font-size: 16px; cursor: pointer; transition: .25s; position: relative; }
-  .pod.dead { background: color-mix(in srgb, var(--bad) 22%, var(--panel)); border-color: var(--bad); opacity: .5; }
-  .pod.new { animation: pop .4s ease; }
-  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .pod small { position: absolute; bottom: 1px; font-size: 7px; color: var(--muted); }
-
-  /* pipeline */
-  .pipe { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .pipe .step { flex: 1; min-width: 110px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 13px; transition: .25s; }
-  .pipe .step.active { border-color: var(--accent2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent2) 30%, transparent); }
-  .pipe .step.ok { border-color: var(--good); }
-  .pipe .step .k { font-weight: 700; color: var(--ink); } .pipe .step .s { font-size: 11.5px; color: var(--muted); }
-
-  footer { padding: 40px 0 60px; text-align: center; color: var(--muted); font-size: 13.5px; }
-  footer b { color: var(--ink); }
-  .kbd { font-family: "JetBrains Mono", monospace; background: var(--panel2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+@media(max-width:900px){ .partnav{display:none} .brand .wm{display:none} .content{padding:30px 20px 100px} .sibs a span{display:none} .lb .flow{grid-template-columns:1fr} .lb .lbbox{margin:6px auto} }
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+.sev{display:inline-block;font:700 10.5px/1 var(--mono);padding:3px 8px;border-radius:5px}
+.sev.s1{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.sev.s2{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.sev.s3{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
 </style>
 </head>
 <body>
+<canvas id="bg"></canvas>
+<div class="scrim" id="scrim" onclick="closeAll()"></div>
 
-<header class="top">
-  <div class="brand">Cloud &amp; Infrastructure <span class="tag">☁</span></div>
-  <nav class="sections">
-    <a href="#docker">Docker</a>
-    <a href="#iac">Terraform</a>
-    <a href="#k8s">Kubernetes</a>
-    <a href="#kubeflow">Kubeflow</a>
-    <a href="#multicloud">Multi-cloud</a>
-    <a href="#cicd">CI/CD</a>
-  </nav>
-  <button class="theme-btn" id="themeBtn" title="Toggle theme">◐</button>
-</header>
-
-<section class="band hero">
-  <div class="wrap">
-    <div class="eyebrow">Cloud &amp; Infrastructure-as-Code</div>
-    <h1>Package it once. Run it anywhere. Ship it automatically.</h1>
-    <p class="lead">An interactive, offline module on the cloud-native stack: containers, infrastructure as code, orchestration, ML pipelines on Kubernetes, and a secured path from commit to production — portable across more than one cloud. Live demos run in the browser; no install, no server.</p>
-    <div class="stats">
-      <div class="stat"><b>2</b><span>live interactive demos</span></div>
-      <div class="stat"><b>3</b><span>clouds — AWS · GCP · Oracle</span></div>
-      <div class="stat"><b>DevSecOps</b><span>security gates built in</span></div>
+<div class="topbar">
+  <button class="lessonsbtn" onclick="toggleRail()" title="Lessons (Esc to close)" aria-label="Lessons"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="lbl">Lessons</span></button>
+  <div class="brand"><span class="mark">☁</span><div class="wm">Cloud &amp; Infrastructure<small>course · G.M.I</small></div></div>
+  <div class="partnav" id="partnav"></div>
+  <div class="right">
+    <div class="progresswrap"><div class="progressbar"><span id="progfill"></span></div><small id="progtxt">0%</small></div>
+    <div class="sibs">
+      <a href="project.html" title="Project"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg><span>Project</span></a>
     </div>
-    <div class="tagrow">
-      <span class="pill">Docker</span><span class="pill">Terraform (IaC)</span><span class="pill">Kubernetes</span><span class="pill">Kubeflow</span>
-      <span class="pill">AWS</span><span class="pill">GCP</span><span class="pill">Oracle Cloud</span><span class="pill">CI/CD · SonarQube · Trivy</span>
-    </div>
+    <button class="iconbtn" id="themebtn" title="Toggle theme"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></button>
   </div>
-</section>
+</div>
 
-<!-- DOCKER -->
-<section class="band" id="docker">
-  <div class="wrap">
-    <div class="eyebrow">The unit of deployment</div>
-    <h2>1 · Containers — Docker</h2>
-    <p class="muted">A container packages an application with its exact dependencies into an image that runs identically on any host — the "it works on my machine" problem, solved. Unlike a virtual machine, containers share the host kernel, so they start in milliseconds and are light enough to run dozens per node. Every layer below builds on this.</p>
-    <div class="grid g2" style="margin-top:18px">
-      <div class="card"><h3>Image → container</h3><p class="muted" style="font-size:14px">An <b>image</b> is a read-only, layered template built from a <code>Dockerfile</code>; a <b>container</b> is a running instance of it. Layers are cached and shared, so rebuilds and pulls are fast.</p></div>
-      <div class="card"><h3>vs. a virtual machine</h3><p class="muted" style="font-size:14px">A VM virtualises hardware and ships a whole guest OS; a container virtualises the OS and shares the kernel — far smaller, far faster to start, denser per host.</p></div>
-    </div>
-    <pre class="code"><span class="c"># Dockerfile — a small, reproducible image</span>
-<span class="k">FROM</span> python:3.12-slim
-<span class="k">WORKDIR</span> /app
-<span class="k">COPY</span> requirements.txt .
-<span class="k">RUN</span> pip install --no-cache-dir -r requirements.txt
-<span class="k">COPY</span> . .
-<span class="k">EXPOSE</span> 8000
-<span class="k">CMD</span> [<span class="s">"uvicorn"</span>, <span class="s">"app:app"</span>, <span class="s">"--host"</span>, <span class="s">"0.0.0.0"</span>]</pre>
-  </div>
-</section>
-
-<!-- TERRAFORM -->
-<section class="band" id="iac">
-  <div class="wrap">
-    <div class="eyebrow">Reproducible infrastructure</div>
-    <h2>2 · Infrastructure as Code — Terraform</h2>
-    <p class="muted">Instead of clicking through a cloud console, you declare the infrastructure you want in version-controlled code. Terraform compares that desired state with what exists, shows you the exact diff with <code>plan</code>, and makes reality match with <code>apply</code> — reproducible, reviewable in a pull request, and tearable down with one command.</p>
-    <pre class="code"><span class="c"># main.tf — declare, don't click</span>
-<span class="k">resource</span> <span class="s">"aws_instance"</span> <span class="s">"web"</span> {
-  ami           = <span class="s">"ami-0abcd1234"</span>
-  instance_type = <span class="s">"t3.micro"</span>
-  tags = { Name = <span class="s">"model-api"</span> }
-}
-
-<span class="c"># terraform plan  → shows the diff before anything changes</span>
-<span class="c"># terraform apply → creates/updates to match the code</span>
-<span class="c"># terraform destroy → tears it all down cleanly</span></pre>
-    <div class="note"><b>Why it matters:</b> the whole environment lives in Git — reviewable, repeatable across dev/staging/prod, and auditable. No snowflake servers configured by hand that nobody can reproduce.</div>
-  </div>
-</section>
-
-<!-- KUBERNETES -->
-<section class="band" id="k8s">
-  <div class="wrap">
-    <div class="eyebrow">Orchestration at scale</div>
-    <h2>3 · Kubernetes — orchestration</h2>
-    <p class="muted">One container is easy; hundreds across many machines is not. Kubernetes runs them for you from a declared desired state: it schedules pods onto nodes, scales them up and down, and — crucially — self-heals, restarting anything that dies to keep the declared replica count. Scale the deployment and kill a pod below to watch it react.</p>
-
-    <div class="lab">
-      <div class="labhead"><div class="num">3</div><h3>Live cluster — scaling &amp; self-healing</h3></div>
-      <p class="muted" style="font-size:14px">Desired replicas: <b id="desired">3</b>. Click a pod to kill it — the controller restarts one to match desired state. Scale up/down to reschedule across nodes.</p>
-      <div class="cluster" id="cluster"></div>
-      <div class="controls">
-        <button class="btn" id="k8sUp">Scale up ＋</button>
-        <button class="btn ghost" id="k8sDown">Scale down －</button>
-        <button class="btn ghost" id="k8sChaos">Kill random pod</button>
-      </div>
-      <div class="readout" id="k8sReadout">running: 3 / 3 desired · nodes: 2</div>
-      <div class="note"><b>Declarative, not imperative:</b> you tell Kubernetes <i>what</i> you want (3 replicas), not <i>how</i> — the control loop constantly reconciles actual state toward desired, which is what makes it self-heal.</div>
-    </div>
-  </div>
-</section>
-
-<!-- KUBEFLOW -->
-<section class="band" id="kubeflow">
-  <div class="wrap">
-    <div class="eyebrow">ML on Kubernetes</div>
-    <h2>4 · Kubeflow — ML pipelines on the cluster</h2>
-    <p class="muted">Training and serving models is itself a workload Kubernetes can run. Kubeflow turns a machine-learning workflow into a pipeline of containerised steps on the cluster — each stage reproducible, scalable, and tracked — so experiments run the same way every time and models ship through the same orchestration as everything else. Step through a typical pipeline:</p>
-
-    <div class="lab">
-      <div class="labhead"><div class="num">4</div><h3>A Kubeflow ML pipeline</h3></div>
-      <div class="pipe" id="kfpipe">
-        <div class="step" data-i="0"><div class="k">① Ingest</div><div class="s">pull &amp; version the dataset</div></div>
-        <div class="step" data-i="1"><div class="k">② Preprocess</div><div class="s">clean, encode, scale</div></div>
-        <div class="step" data-i="2"><div class="k">③ Train</div><div class="s">fit the model (GPU pod)</div></div>
-        <div class="step" data-i="3"><div class="k">④ Evaluate</div><div class="s">metrics vs. threshold</div></div>
-        <div class="step" data-i="4"><div class="k">⑤ Register</div><div class="s">store the versioned model</div></div>
-        <div class="step" data-i="5"><div class="k">⑥ Serve</div><div class="s">deploy as a scalable endpoint</div></div>
-      </div>
-      <div class="controls"><button class="btn" id="kfPlay">▶ Run pipeline</button></div>
-      <div class="note"><b>Reproducible ML:</b> each step is a container with declared inputs and outputs, so a run is repeatable and comparable — the same rigour the cloud brings to apps, applied to models.</div>
-    </div>
-  </div>
-</section>
-
-<!-- MULTICLOUD -->
-<section class="band" id="multicloud">
-  <div class="wrap">
-    <div class="eyebrow">Portability over lock-in</div>
-    <h2>5 · Multi-cloud</h2>
-    <p class="muted">The same container images, Terraform modules and Kubernetes manifests deploy across providers. Building on open standards keeps workloads portable and avoids depending on any single vendor — with hardening applied at every layer.</p>
-    <div class="grid g3" style="margin-top:20px">
-      <div class="card"><h3>AWS</h3><p class="muted" style="font-size:14px">EC2, EKS, S3, IAM — the broadest service catalogue; Terraform's most mature provider.</p></div>
-      <div class="card"><h3>GCP</h3><p class="muted" style="font-size:14px">GKE, Cloud Run, BigQuery — strong Kubernetes and data/ML tooling (Kubeflow's home turf).</p></div>
-      <div class="card"><h3>Oracle Cloud</h3><p class="muted" style="font-size:14px">OCI compute, OKE, autonomous database — generous always-free tier for labs and study.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- CICD -->
-<section class="band" id="cicd">
-  <div class="wrap">
-    <div class="eyebrow">Commit to production, safely</div>
-    <h2>6 · A secured CI/CD pipeline</h2>
-    <p class="muted">Automation ties it together: every push flows through a pipeline that builds, tests and deploys — with security gates built in rather than bolted on, so a leaked secret or a critical vulnerability stops the release before it ships. Run it:</p>
-
-    <div class="lab">
-      <div class="labhead"><div class="num">6</div><h3>DevSecOps pipeline</h3></div>
-      <div class="pipe" id="pipe">
-        <div class="step" data-i="0"><div class="k">① Commit</div><div class="s">push to Git; secrets scan</div></div>
-        <div class="step" data-i="1"><div class="k">② SAST</div><div class="s">SonarQube static analysis</div></div>
-        <div class="step" data-i="2"><div class="k">③ Build</div><div class="s">Docker image + SBOM</div></div>
-        <div class="step" data-i="3"><div class="k">④ Scan</div><div class="s">image CVE scan (Trivy)</div></div>
-        <div class="step" data-i="4"><div class="k">⑤ IaC</div><div class="s">terraform plan + policy</div></div>
-        <div class="step" data-i="5"><div class="k">⑥ Deploy</div><div class="s">K8s rolling update</div></div>
-      </div>
-      <div class="controls"><button class="btn" id="pipePlay">▶ Run pipeline</button></div>
-      <div class="readout" id="pipeReadout">idle</div>
-      <div class="note"><b>DevSecOps in one line:</b> security is a stage, not an afterthought — any gate can fail the build and stop a bad release reaching production.</div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <p><b>Cloud &amp; Infrastructure</b> — part of the 4NGEL0-bit portfolio.</p>
-    <p style="margin-top:6px">Everything on this page runs locally in your browser. Built by <b>G.M.I</b> · MIT licensed.</p>
-    <p style="margin-top:10px" class="muted">Tip: press <span class="kbd">T</span> to toggle light / dark.</p>
-  </div>
-</footer>
+<div class="stage" id="stage">
+  <nav class="rail" id="rail"><div class="railtitle">Lessons</div><div id="side"></div></nav>
+  <main class="reading">
+    <div class="content" id="content"><div class="content-inner" id="contentInner"></div></div>
+  </main>
+</div>
 
 <script>
-(function(){ const root=document.documentElement, btn=document.getElementById('themeBtn');
-  const s=localStorage.getItem('cloud-theme'); if(s)root.setAttribute('data-theme',s);
-  function tog(){ const t=root.getAttribute('data-theme')==='dark'?'light':'dark'; root.setAttribute('data-theme',t); localStorage.setItem('cloud-theme',t); }
-  btn.addEventListener('click',tog);
-  document.addEventListener('keydown',e=>{ if((e.key==='t'||e.key==='T')&&!/input|select|textarea/i.test(document.activeElement.tagName))tog(); });
-})();
-
-/* ---------- 3 · KUBERNETES CLUSTER ---------- */
-(function(){
-  const NODES=2; let desired=3, pods=[]; let seq=1;
-  const clusterEl=document.getElementById('cluster'), readout=document.getElementById('k8sReadout'), desiredEl=document.getElementById('desired');
-  function nodeOf(i){ return i % NODES; }
-  function render(){
-    desiredEl.textContent=desired;
-    const byNode=Array.from({length:NODES},()=>[]);
-    pods.forEach((p,idx)=>byNode[p.node].push(p));
-    clusterEl.innerHTML='';
-    for(let n=0;n<NODES;n++){
-      const node=document.createElement('div'); node.className='node';
-      node.innerHTML='<div class="nhead"><span>node-'+(n+1)+'</span><span>'+byNode[n].length+' pods</span></div>';
-      const pc=document.createElement('div'); pc.className='pods';
-      byNode[n].forEach(p=>{ const el=document.createElement('div'); el.className='pod'+(p.fresh?' new':''); el.title='click to kill '+p.name;
-        el.innerHTML='⬢<small>'+p.name+'</small>'; el.addEventListener('click',()=>kill(p.id)); pc.appendChild(el); p.fresh=false; });
-      node.appendChild(pc); clusterEl.appendChild(node);
-    }
-    const running=pods.length;
-    readout.innerHTML='running: <b>'+running+'</b> / '+desired+' desired · nodes: <b>'+NODES+'</b>';
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escA(s){return esc(s).replace(/"/g,'&quot;');}
+var KW=/\b(resource|provider|module|variable|output|data|terraform|source|apiVersion|kind|metadata|spec|replicas|selector|template|containers|image|ports|strategy|type|Effect|Action|Resource|Statement|const|let|function|return|export|handler|async|await|true|false|null)\b/g;
+function hlWords(s){return esc(s).replace(KW,'<span class="tok-key">$1</span>');}
+function hl(code){
+  var re=/(#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d+\.?\d*\b)/g;
+  var out='',last=0,m;
+  while((m=re.exec(code))){
+    out+=hlWords(code.slice(last,m.index));
+    if(m[1])out+='<span class="tok-com">'+esc(m[1])+'</span>';
+    else if(m[2])out+='<span class="tok-str">'+esc(m[2])+'</span>';
+    else if(m[3])out+='<span class="tok-num">'+esc(m[3])+'</span>';
+    last=re.lastIndex;
   }
-  function addPod(fresh){ const id=seq++; pods.push({id,name:'pod-'+String(id).padStart(2,'0'),node:nodeOf(pods.length),fresh:!!fresh}); }
-  function reconcile(){ while(pods.length<desired)addPod(true); while(pods.length>desired)pods.pop(); pods.forEach((p,i)=>p.node=nodeOf(i)); render(); }
-  function kill(id){ pods=pods.filter(p=>p.id!==id);
-    render();
-    setTimeout(()=>{ reconcile(); },500);
-  }
-  document.getElementById('k8sUp').addEventListener('click',()=>{ if(desired<8){desired++;reconcile();} });
-  document.getElementById('k8sDown').addEventListener('click',()=>{ if(desired>1){desired--;reconcile();} });
-  document.getElementById('k8sChaos').addEventListener('click',()=>{ if(pods.length){ const v=pods[Math.floor(Math.random()*pods.length)]; pods=pods.filter(p=>p.id!==v.id); render(); setTimeout(reconcile,500); } });
-  reconcile();
-})();
-
-/* ---------- pipeline steppers ---------- */
-function stepper(pipeId, playId, readoutId){
-  const steps=[...document.querySelectorAll('#'+pipeId+' .step')], btn=document.getElementById(playId), ro=readoutId?document.getElementById(readoutId):null;
-  btn.addEventListener('click',()=>{ steps.forEach(s=>s.classList.remove('active','ok')); let i=0; if(ro)ro.textContent='running…';
-    const t=setInterval(()=>{ if(i>0)steps[i-1].classList.add('ok'); steps.forEach(s=>s.classList.remove('active'));
-      if(i<steps.length){ steps[i].classList.add('active'); i++; } else { clearInterval(t); if(ro)ro.innerHTML='<b>passed</b> — all gates green, deployed'; } },620); });
+  out+=hlWords(code.slice(last));
+  return out;
 }
-stepper('kfpipe','kfPlay',null);
-stepper('pipe','pipePlay','pipeReadout');
+function codeblock(code,title){return '<div class="codeblock"><div class="cbhead"><span class="t">'+(title||'shell')+'</span></div><pre>'+hl(code)+'</pre></div>';}
+
+/* ---------- render ---------- */
+var CUR=0;
+var CHECK='<svg class="ic" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 13l4 4L19 7"/></svg>';
+var BOOK='<svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 0 1 6 4h12v15H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 1 6 18h12"/></svg>';
+var n=0;
+function renderSide(){
+  var el=document.getElementById('side');var h='';var part=null,mod=null;n=0;
+  LESSONS.forEach(function(L,i){
+    if(L.part!==part){part=L.part;h+='<div class="part">'+esc(part)+'</div>';mod=null;}
+    if(L.module!==mod){mod=L.module;h+='<div class="mod">'+esc(mod)+'</div>';}
+    var done=isDone(i)?' done':'';var active=i===CUR?' active':'';var ref=L.ref?' ref':'';
+    var num=L.ref?'':('<span class="num">'+String(++n).padStart(2,'0')+'</span>');
+    h+='<a class="lesson'+done+active+ref+'" onclick="go('+i+')"><span class="tick">'+(L.ref?BOOK:(isDone(i)?CHECK:''))+'</span>'+esc(L.title)+num+'</a>';
+  });
+  el.innerHTML=h;
+}
+function renderLesson(){
+  var L=LESSONS[CUR];
+  var lnum=0;for(var k=0;k<=CUR;k++){if(!LESSONS[k].ref)lnum++;}
+  var gn=L.ref?'':('<div class="ghostnum">'+String(lnum).padStart(2,'0')+'</div>');
+  var h='<div class="lesson-head">'+gn+'<div class="crumb">'+esc(L.part)+'<span class="dot"></span>'+esc(L.module)+'</div><h1>'+esc(L.title)+'</h1></div>';
+  h+='<div class="lesson-body">'+L.body+'</div>';
+  var isLast=CUR===LESSONS.length-1;
+  var nextBtn=isLast?'':'<button class="btn" onclick="go('+(CUR+1)+')">Next <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>';
+  var navRight='';
+  if(L.ref||L.id==='quiz'){navRight=nextBtn;}
+  else{navRight=(isDone(CUR)?'<button class="btn" disabled>Completed</button>':'<button class="btn primary" onclick="markRead()">Mark as done</button>')+(nextBtn?' '+nextBtn:'');}
+  h+='<div class="lesson-nav"><button class="btn" onclick="go('+(CUR-1)+')" '+(CUR===0?'disabled':'')+'><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Previous</button><div style="display:flex;gap:8px;align-items:center">'+navRight+'</div></div>';
+  document.getElementById('contentInner').innerHTML=h;
+  document.getElementById('content').scrollTop=0;
+  if(L.onRender)L.onRender();
+  if(window.updatePartNav)updatePartNav();
+}
+function go(i){if(i<0||i>=LESSONS.length)return;CUR=i;renderSide();renderLesson();document.getElementById('rail').classList.remove('open');syncScrim();}
+function markRead(){setDone(CUR);renderLesson();}
+
+/* ---------- rail / scrim ---------- */
+function syncScrim(){var o=document.getElementById('rail').classList.contains('open');document.getElementById('scrim').classList.toggle('show',o);}
+function toggleRail(){document.getElementById('rail').classList.toggle('open');syncScrim();}
+function closeAll(){document.getElementById('rail').classList.remove('open');syncScrim();}
+
+/* ---------- progress ---------- */
+var doneSet=new Set();
+function loadDone(){try{doneSet=new Set(JSON.parse(localStorage.getItem('cloudlab_done')||'[]'));}catch(e){doneSet=new Set();}}
+function saveDone(){try{localStorage.setItem('cloudlab_done',JSON.stringify(Array.from(doneSet)));}catch(e){}}
+function isDone(i){return doneSet.has(LESSONS[i].id);}
+function setDone(i){doneSet.add(LESSONS[i].id);saveDone();updateProgress();renderSide();}
+function updateProgress(){var total=LESSONS.filter(function(l){return !l.ref;}).length;var p=Math.round(100*doneSet.size/Math.max(1,total));document.getElementById('progfill').style.width=p+'%';document.getElementById('progtxt').textContent=p+'%';}
+
+/* ---------- theme ---------- */
+document.getElementById('themebtn').onclick=function(){var r=document.documentElement;var next=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',next);try{localStorage.setItem('cloudlab_theme',next);}catch(e){}};
+try{var t=localStorage.getItem('cloudlab_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}
+
+/* ===================== INTERACTIVES ===================== */
+function rmInit(){
+  var root=document.getElementById('rm');if(!root)return;
+  var LAYERS=["Application","Data","Runtime","Middleware","Operating system","Virtualization","Servers","Storage","Networking"];
+  var M={iaas:{you:["Application","Data","Runtime","Middleware","Operating system"],note:"You run everything from the OS up; the provider runs virtualization and hardware."},
+         paas:{you:["Application","Data"],note:"You ship code and own your data; the platform runs the runtime, OS and below."},
+         saas:{you:["Data"],note:"You manage only your data and user access; the provider runs the whole stack."}};
+  var stack=root.querySelector('.stack'),summ=root.querySelector('.summ'),seg=root.querySelector('.seg');
+  function render(m){var you=new Set(M[m].you);stack.innerHTML='';
+    LAYERS.forEach(function(l){var y=you.has(l);var row=document.createElement('div');row.className='layer '+(y?'you':'prov');
+      row.innerHTML='<span>'+l+'</span><span class="who">'+(y?'YOU':'PROVIDER')+'</span>';stack.appendChild(row);});
+    summ.innerHTML='<b>'+m.toUpperCase()+'</b> — '+M[m].note+' You manage <b>'+you.size+'</b> of '+LAYERS.length+' layers.';}
+  seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');render(b.dataset.m);});
+  render(root.dataset.start||'iaas');
+  if(root.dataset.start){seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.dataset.m===root.dataset.start);});}
+}
+function capInit(){
+  var root=document.getElementById('cap');if(!root)return;
+  var sel=new Set(['C','A']);var chips=root.querySelectorAll('.chip'),v=root.querySelector('.verdict');
+  var VER={ "C,A":["CA — consistency + availability","Only holds when there is no partition — a single node or one LAN. The moment the network splits, you must drop one. Classic single-instance RDBMS.","warn"],
+            "C,P":["CP — consistency + partition tolerance","Under a partition the system refuses reads/writes on the minority side to stay correct. Picks correctness over uptime. e.g. HBase, etcd, ZooKeeper, MongoDB (default).","key"],
+            "A,P":["AP — availability + partition tolerance","Under a partition every node keeps answering, so some replicas serve stale data until they reconcile. Picks uptime over freshness. e.g. Cassandra, DynamoDB, Riak.","key"] };
+  function key(){return Array.from(sel).sort().join(',');}
+  function render(){chips.forEach(function(c){c.classList.toggle('on',sel.has(c.dataset.k));});
+    var info=VER[key()];if(info){v.className='verdict';v.innerHTML='<b>'+esc(info[0])+'</b><br>'+esc(info[1]);}
+    else{v.className='verdict';v.innerHTML='Pick exactly two. CAP says a distributed system can guarantee at most two of the three at once.';}}
+  chips.forEach(function(c){c.addEventListener('click',function(){var k=c.dataset.k;
+    if(sel.has(k)){sel.delete(k);}else{if(sel.size>=2){sel.delete(Array.from(sel)[0]);}sel.add(k);}render();});});
+  render();
+}
+function lbInit(){
+  var root=document.getElementById('lb');if(!root)return;
+  var REQS=[{m:"GET",p:"/api/users"},{m:"POST",p:"/api/orders"},{m:"GET",p:"/img/logo.png"},{m:"GET",p:"/"},{m:"GET",p:"/static/app.js"}];
+  var mode="L4",rr=0;var seg=root.querySelector('.seg'),reqEl=root.querySelector('.reqs'),poolEl=root.querySelector('.pools');
+  var POOLS=["web-1","web-2","api-pool","static-cdn"];
+  function route(r,i){ if(mode==="L7"){ if(r.p.indexOf("/api")===0)return"api-pool"; if(r.p.indexOf("/img")===0||r.p.indexOf("/static")===0)return"static-cdn"; return i%2?"web-2":"web-1"; }
+    var t=POOLS[0+(rr%2)];rr++;return t; }
+  function render(){
+    reqEl.innerHTML=REQS.map(function(r){return '<div class="req">'+r.m+' '+r.p+'<br><small>→ '+route(r,REQS.indexOf(r))+'</small></div>';}).join('');
+    rr=0;var hit={};REQS.forEach(function(r,i){hit[route(r,i)]=true;});
+    poolEl.innerHTML=POOLS.map(function(p){return '<div class="pool'+(hit[p]?' hit':'')+'">'+p+'<small>'+(p==="api-pool"?"L7: /api/*":p==="static-cdn"?"L7: /img,/static":"round-robin")+'</small></div>';}).join('');
+  }
+  seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;rr=0;seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});render();});
+  rr=0;render();
+}
+function scaleInit(){
+  var root=document.getElementById('scale');if(!root)return;
+  var rng=root.querySelector('input'),rpsEl=root.querySelector('.rps'),grid=root.querySelector('.grid'),meta=root.querySelector('.meta');
+  var CAP=200,MIN=2,MAX=20,COST=0.05; // per-instance rps, bounds, $/instance/hr
+  function render(){var rps=+rng.value;rpsEl.textContent=rps+' rps';
+    var need=Math.max(MIN,Math.min(MAX,Math.ceil(rps/CAP)));
+    grid.innerHTML='';for(var i=0;i<need;i++){var d=document.createElement('div');d.className='inst';d.textContent='▣';grid.appendChild(d);}
+    var head=Math.round(100*rps/(need*CAP));
+    meta.innerHTML='Instances: <b>'+need+'</b> / '+MAX+' &nbsp;·&nbsp; Per-instance load: <b>'+head+'%</b> &nbsp;·&nbsp; Est. cost: <b>$'+(need*COST).toFixed(2)+'/hr</b>'+(need===MAX&&rps>MAX*CAP?' &nbsp;·&nbsp; <span style="color:var(--warn)">at ceiling — requests will queue</span>':'');}
+  rng.addEventListener('input',render);render();
+}
+
+/* ===================== QUIZ ===================== */
+var SECNAME={F:"Foundations",A:"Architecture",N:"Networking",St:"Storage",Se:"Security",Sc:"Scaling",R:"Resilience"};
+var QUIZ=[
+ /* EASY */
+ {s:"F",d:"Easy",q:"Which is NOT one of the five NIST cloud characteristics?",o:["On-demand self-service","Rapid elasticity","Perpetual licensing","Measured service"],c:"Perpetual licensing",e:"The five: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service."},
+ {s:"F",d:"Easy",q:"In IaaS, who manages the operating system?",o:["The provider","You (the customer)","Nobody","The CDN"],c:"You (the customer)",e:"IaaS gives you VMs; you own the OS and everything above it."},
+ {s:"F",d:"Easy",q:"Using more than one provider on purpose is called...",o:["Public cloud","Private cloud","Hybrid cloud","Multi-cloud"],c:"Multi-cloud",e:"Multi-cloud spreads workloads across providers for independence and resilience."},
+ {s:"F",d:"Easy",q:"The CapEx→OpEx shift means you...",o:["buy servers up front","pay-as-you-go for what you use","sign a 10-year lease","own the data center"],c:"pay-as-you-go for what you use",e:"Cloud converts capital expenditure into metered operating expenditure."},
+ {s:"A",d:"Easy",q:"A Type 1 hypervisor runs...",o:["on top of a host OS","directly on the hardware (bare metal)","inside a container","in the browser"],c:"directly on the hardware (bare metal)",e:"Type 1 (ESXi, KVM, Xen) runs on bare metal; Type 2 (VirtualBox) runs on a host OS."},
+ {s:"A",d:"Easy",q:"An Availability Zone (AZ) is...",o:["a single rack","one or more isolated data centers in a region","a global DNS record","a billing account"],c:"one or more isolated data centers in a region",e:"A region contains multiple AZs with independent power/cooling/network for fault isolation."},
+ {s:"St",d:"Easy",q:"Object storage is accessed mainly through...",o:["a POSIX file mount","an HTTP API with keys","a SATA cable","a kernel driver"],c:"an HTTP API with keys",e:"Object stores (S3-style) expose a flat key→object namespace over REST."},
+ {s:"N",d:"Easy",q:"The main purpose of a CDN is to...",o:["encrypt databases","cache content close to users","assign IAM roles","run containers"],c:"cache content close to users",e:"A CDN serves cached copies from edge PoPs near the user, cutting latency and origin load."},
+ {s:"Se",d:"Easy",q:"Multi-factor authentication (MFA) adds...",o:["a faster CPU","a second, independent auth factor","more storage","a load balancer"],c:"a second, independent auth factor",e:"MFA combines something you know, have, or are — a stolen password alone is not enough."},
+ {s:"Sc",d:"Easy",q:"Serverless (FaaS) can scale...",o:["only up","to zero when idle","only with VMs","once per day"],c:"to zero when idle",e:"FaaS spins up per request and scales to zero — no idle cost."},
+ {s:"St",d:"Easy",q:"Block storage is typically used for...",o:["static website images","VM disks and databases","DNS records","email"],c:"VM disks and databases",e:"Block storage presents raw volumes (EBS-style) for OS disks and low-latency databases."},
+ {s:"Sc",d:"Easy",q:"Elasticity means capacity...",o:["is fixed at purchase","grows and shrinks with demand","only grows","is unlimited and free"],c:"grows and shrinks with demand",e:"Elasticity adds resources under load and releases them when load falls."},
+ /* MEDIUM */
+ {s:"A",d:"Medium",q:"Compared to a VM, a container...",o:["ships a full guest OS","shares the host kernel and starts in seconds","needs its own hypervisor","cannot be orchestrated"],c:"shares the host kernel and starts in seconds",e:"Containers virtualize the OS, not the hardware — far lighter than VMs."},
+ {s:"A",d:"Medium",q:"In Kubernetes, the smallest deployable unit is a...",o:["Node","Pod","Cluster","Region"],c:"Pod",e:"A Pod wraps one or more containers that share network and storage."},
+ {s:"N",d:"Medium",q:"An L7 load balancer can route based on...",o:["only IP and port","URL path, host header, cookies","MAC address","disk usage"],c:"URL path, host header, cookies",e:"L7 is HTTP-aware; L4 routes on TCP/UDP + IP/port only."},
+ {s:"N",d:"Medium",q:"A VPC is...",o:["a physical server","an isolated virtual network in the cloud","a container image","a billing tier"],c:"an isolated virtual network in the cloud",e:"A VPC is your private, software-defined network with your own subnets and routing."},
+ {s:"St",d:"Medium",q:"Object storage is best described as...",o:["a POSIX file tree","fixed-size blocks for a DB","a flat namespace of objects + metadata","a RAM cache"],c:"a flat namespace of objects + metadata",e:"Keys map to objects with metadata — ideal for data lakes, backups, media."},
+ {s:"St",d:"Medium",q:"The CAP theorem forces a trade-off, during a partition, between...",o:["cost and speed","consistency and availability","CPU and memory","read and write"],c:"consistency and availability",e:"Under a network partition you keep either consistency or availability, not both."},
+ {s:"Se",d:"Medium",q:"The principle of least privilege means...",o:["admins get all rights","grant only the permissions needed","disable logging","share one root account"],c:"grant only the permissions needed",e:"Least privilege limits blast radius — each identity gets the minimum access to do its job."},
+ {s:"Se",d:"Medium",q:"Encryption in transit is normally provided by...",o:["TLS","RAID","DNS","NAT"],c:"TLS",e:"TLS secures data moving over the network; at-rest uses disk/object encryption + KMS."},
+ {s:"Se",d:"Medium",q:"A security group acts as...",o:["a DNS zone","a stateful virtual firewall at the instance","a container registry","a backup policy"],c:"a stateful virtual firewall at the instance",e:"Security groups filter traffic per instance/ENI and track connection state."},
+ {s:"Sc",d:"Medium",q:"Infrastructure as Code (IaC) gives you...",o:["manual clicking","reproducible, version-controlled infra","slower deploys","no audit trail"],c:"reproducible, version-controlled infra",e:"Declarative templates (Terraform, CloudFormation) make infra repeatable and reviewable."},
+ {s:"Sc",d:"Medium",q:"Immutable infrastructure means you...",o:["patch servers in place","replace instances with new images","never deploy","edit prod by SSH"],c:"replace instances with new images",e:"Instead of mutating a running server, you build a new image and swap it in."},
+ {s:"St",d:"Medium",q:"A key advantage of a managed database is...",o:["you patch the OS","provider handles patching, backups, HA","no network access","it is always free"],c:"provider handles patching, backups, HA",e:"Managed DBs (RDS, Cloud SQL) offload ops so you focus on schema and queries."},
+ {s:"N",d:"Medium",q:"DNS primarily...",o:["encrypts traffic","resolves names to IP addresses","balances CPU","stores objects"],c:"resolves names to IP addresses",e:"DNS translates human names to IPs; cloud DNS adds routing policies and health checks."},
+ {s:"Sc",d:"Medium",q:"A blue-green deployment...",o:["runs two envs and switches traffic","deletes the old DB","requires downtime","skips testing"],c:"runs two envs and switches traffic",e:"Traffic cuts over from blue to green for zero-downtime releases and instant rollback."},
+ {s:"Se",d:"Medium",q:"A KMS (Key Management Service) is for...",o:["load balancing","managing encryption keys","DNS routing","container builds"],c:"managing encryption keys",e:"KMS creates, rotates and controls access to keys used to encrypt data."},
+ {s:"A",d:"Medium",q:"Microservices differ from a monolith by being...",o:["one big deployable","independently deployable services","impossible to scale","always slower"],c:"independently deployable services",e:"Each service deploys and scales on its own, communicating over the network."},
+ {s:"R",d:"Medium",q:"Which pair are disaster-recovery metrics?",o:["CPU & RAM","RTO & RPO","TTL & CDN","ACL & NACL"],c:"RTO & RPO",e:"RTO = how fast you recover; RPO = how much data you can afford to lose."},
+ {s:"N",d:"Medium",q:"A NAT gateway lets private-subnet instances...",o:["accept inbound internet traffic","reach the internet outbound only","skip the VPC","store objects"],c:"reach the internet outbound only",e:"NAT allows egress (updates, API calls) while keeping instances unreachable from outside."},
+ {s:"Sc",d:"Medium",q:"Vertical scaling (scale-up) means...",o:["adding more instances","giving one instance more CPU/RAM","deleting data","adding a CDN"],c:"giving one instance more CPU/RAM",e:"Scale-up grows a single machine (has a ceiling); scale-out adds machines."},
+ /* HARD */
+ {s:"Se",d:"Hard",q:"In the shared-responsibility model, encrypting your data at rest is...",o:["always the provider's job","the customer's responsibility","handled by DNS","not needed in cloud"],c:"the customer's responsibility",e:"Providers secure OF the cloud; customers secure IN it — data, IAM, config."},
+ {s:"Sc",d:"Hard",q:"Horizontal scaling (scale-out) means...",o:["bigger instances","adding instances behind a balancer","adding RAM with downtime","archiving data"],c:"adding instances behind a balancer",e:"Scale-out adds instances (near-unbounded, needs a balancer and stateless app)."},
+ {s:"St",d:"Hard",q:"A store that keeps answering during a partition, serving possibly stale data, is...",o:["CP","AP","CA","ACID"],c:"AP",e:"AP picks availability over consistency; replicas reconcile afterward (Cassandra, DynamoDB)."},
+ {s:"Se",d:"Hard",q:"Zero trust security means...",o:["trust the internal network","never trust, always verify","disable MFA inside the VPC","one shared admin"],c:"never trust, always verify",e:"No implicit trust by network location; every request is authenticated and authorized."},
+ {s:"Sc",d:"Hard",q:"FaaS (serverless functions) is billed by...",o:["reserved monthly capacity","per-invocation execution time","number of VMs","storage only"],c:"per-invocation execution time",e:"You pay per request and compute-time; idle costs nothing."},
+ {s:"N",d:"Hard",q:"Anycast routing works by...",o:["one IP per server","announcing one IP from many locations","using only IPv6","disabling BGP"],c:"announcing one IP from many locations",e:"The same IP is advertised globally; BGP sends each user to the nearest PoP."},
+ {s:"R",d:"Hard",q:"Chaos engineering is the practice of...",o:["ignoring failures","injecting failures to test resilience","disabling monitoring","deleting backups"],c:"injecting failures to test resilience",e:"Deliberately breaking things (e.g. Chaos Monkey) proves the system degrades gracefully."},
+ {s:"A",d:"Hard",q:"A service mesh (e.g. Istio) typically provides...",o:["database sharding","mTLS, traffic mgmt, observability via sidecars","object storage","DNS hosting"],c:"mTLS, traffic mgmt, observability via sidecars",e:"Sidecar proxies handle service-to-service security, routing and telemetry."},
+ {s:"St",d:"Hard",q:"Eventual consistency means...",o:["reads are always current","replicas converge over time, reads may be briefly stale","writes are rejected","there is one replica"],c:"replicas converge over time, reads may be briefly stale",e:"Updates propagate asynchronously; given no new writes, all replicas converge."},
+ {s:"R",d:"Hard",q:"Multi-region (vs multi-AZ) primarily protects against...",o:["a single disk failure","a whole-region outage or disaster","a bad password","high CPU"],c:"a whole-region outage or disaster",e:"Multi-AZ survives a data-center loss; multi-region survives an entire region going down."},
+ {s:"Se",d:"Hard",q:"An IAM role differs from an IAM user because a role is...",o:["permanent credentials","assumed temporarily, no long-term keys","only for humans","unencrypted"],c:"assumed temporarily, no long-term keys",e:"Roles issue short-lived credentials on assumption — safer than static user keys."},
+ {s:"Sc",d:"Hard",q:"A serverless 'cold start' is...",o:["a billing error","latency when a function spins up from zero","a DNS failure","a disk wipe"],c:"latency when a function spins up from zero",e:"The first request to an idle function pays init latency before executing."},
+ {s:"Sc",d:"Hard",q:"Terraform's state file is used to...",o:["store secrets only","track real infra so plans can diff","run containers","cache DNS"],c:"track real infra so plans can diff",e:"State maps config to real resources, letting Terraform compute the change set."},
+ {s:"R",d:"Hard",q:"A core FinOps cost lever is...",o:["running everything on-demand 24/7","rightsizing + reserved/spot instances","disabling tagging","ignoring idle resources"],c:"rightsizing + reserved/spot instances",e:"Match instance size to load and use commitment/spot pricing to cut spend."},
+ {s:"A",d:"Hard",q:"Edge computing moves computation...",o:["to a single central region","closer to where data is produced","into the database","off the network"],c:"closer to where data is produced",e:"Processing near users/devices cuts latency and backhaul for IoT and real-time apps."}
+];
+var DCOLOR={Easy:"var(--good)",Medium:"var(--accent2)",Hard:"var(--warn)"};
+var QSEQ=[],QI=0,QFIRST=0,QTRIED=false;
+function qshuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function buildQuizSeq(){QSEQ=[];["Easy","Medium","Hard"].forEach(function(d){var g=QUIZ.filter(function(q){return q.d===d;});qshuffle(g);g.forEach(function(q){QSEQ.push(q);});});QI=0;QFIRST=0;}
+function renderQuizStep(){
+  var host=document.getElementById("quizbox");if(!host)return;
+  if(QI>=QSEQ.length){var pct=Math.round(100*QFIRST/QSEQ.length);var grade=pct>=90?"Distinction":pct>=75?"Pass — strong":pct>=60?"Pass":"Keep reviewing";
+    host.innerHTML='<div class="note key" style="text-align:center;font-size:16px"><div style="font-size:40px">\u{1F393}</div><b>Complete — all '+QSEQ.length+' questions solved.</b><br>First-try correct: <b>'+QFIRST+' / '+QSEQ.length+' ('+pct+'%)</b> &middot; '+grade+'<div style="margin-top:14px"><button class="btn primary" onclick="buildQuizSeq();renderQuizStep();">↺ Restart quiz</button></div></div>';
+    setDone(CUR);renderSide();return;}
+  var q=QSEQ[QI];QTRIED=false;var opts=qshuffle(q.o.slice());var pct=Math.round(100*QI/QSEQ.length);
+  host.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap"><small style="color:var(--muted);font-weight:700">Question '+(QI+1)+' of '+QSEQ.length+'</small>'
+    +'<span style="font:700 11px/1 var(--mono);border:1px solid '+DCOLOR[q.d]+';color:'+DCOLOR[q.d]+';border-radius:20px;padding:4px 10px">'+SECNAME[q.s]+' &middot; '+q.d+'</span></div>'
+    +'<div class="progressbar" style="margin-bottom:18px"><span style="width:'+pct+'%"></span></div>'
+    +'<div style="font-size:17px;font-weight:600;margin-bottom:14px">'+esc(q.q)+'</div>'
+    +'<div id="qopts">'+opts.map(function(o){return '<button class="btn qopt" style="display:block;width:100%;margin:7px 0;padding:11px 14px" onclick="answerQuiz(this)" data-v="'+escA(o)+'">'+esc(o)+'</button>';}).join("")
+    +'</div><div id="qfeedback" style="margin-top:12px;min-height:20px"></div><div id="qnext" style="margin-top:12px"></div>';
+}
+function answerQuiz(btn){var q=QSEQ[QI],chosen=btn.getAttribute("data-v"),fb=document.getElementById("qfeedback");
+  if(chosen===q.c){btn.style.borderColor="var(--good)";btn.style.background="color-mix(in srgb,var(--good) 15%,transparent)";if(!QTRIED)QFIRST++;
+    document.querySelectorAll("#qopts button").forEach(function(b){b.disabled=true;});
+    fb.innerHTML='<span style="color:var(--good);font-weight:700">✓ Correct'+(QTRIED?"":" — first try!")+'</span> '+esc(q.e);
+    document.getElementById("qnext").innerHTML='<button class="btn primary" onclick="QI++;renderQuizStep();">'+(QI===QSEQ.length-1?"Finish ✓":"Next question →")+'</button>';}
+  else{QTRIED=true;btn.style.borderColor="var(--bad)";btn.style.background="color-mix(in srgb,var(--bad) 12%,transparent)";btn.disabled=true;
+    fb.innerHTML='<span style="color:var(--bad);font-weight:700">✗ Not quite — try another.</span>';}
+}
+
+/* ===================== LESSONS ===================== */
+var LESSONS=[
+/* ---------- PART 1 ---------- */
+{id:'intro',part:'Part 1 — Foundations',module:'Getting started',title:'What is cloud computing?',
+ body:`<p><b>Cloud computing</b> delivers computing as a measured, on-demand utility instead of hardware bought and racked in-house. The reference definition is NIST's:</p>
+ <div class="note key"><b>NIST:</b> a model for enabling ubiquitous, convenient, on-demand network access to a shared pool of configurable computing resources that can be rapidly provisioned and released with minimal management effort.</div>
+ <h2>The five characteristics</h2>
+ <ul>
+ <li><b>On-demand self-service</b> — provision instantly, no human in the loop.</li>
+ <li><b>Broad network access</b> — reachable over the network from anything.</li>
+ <li><b>Resource pooling</b> — one multi-tenant pool, sliced on demand.</li>
+ <li><b>Rapid elasticity</b> — scale out and back in quickly, ideally automatically.</li>
+ <li><b>Measured service</b> — metered, pay-for-what-you-use, observable.</li>
+ </ul>
+ <h2>From owning to renting</h2>
+ <table class="tbl"><tr><th>Traditional IT</th><th>Cloud</th></tr>
+ <tr><td>Physical servers</td><td>Virtual resources</td></tr>
+ <tr><td>Manual provisioning</td><td>Automated (API-driven)</td></tr>
+ <tr><td>CapEx up-front</td><td>OpEx pay-as-you-go</td></tr>
+ <tr><td>Scale in weeks</td><td>Scale in seconds</td></tr></table>
+ <p class="mono" style="color:var(--muted);font-size:13px">Mainframe → Client-server → Virtualization → Cloud → Edge</p>
+ <div class="note"><b>Why it matters:</b> every later topic — elasticity, multi-tenancy, the pricing model — follows from these five characteristics. They are the test for whether something is really "cloud" or just someone else's server.</div>`},
+
+{id:'service-models',part:'Part 1 — Foundations',module:'Models',title:'Service models: IaaS / PaaS / SaaS',
+ body:`<p>The three service models differ in one thing: how much of the stack the provider runs. The higher the model, the less there is to manage — and the less there is to tune. Switch models and watch the responsibility line move:</p>
+ <div class="demo rm" id="rm">
+   <div class="seg"><button data-m="iaas" class="on">IaaS</button><button data-m="paas">PaaS</button><button data-m="saas">SaaS</button></div>
+   <div class="stack"></div>
+   <div class="legend"><span><b style="background:var(--accent3)"></b>You manage</span><span><b style="background:var(--accent)"></b>Provider manages</span></div>
+   <div class="summ"></div>
+ </div>
+ <table class="tbl"><tr><th>Model</th><th>You get</th><th>Examples</th></tr>
+ <tr><td><b>IaaS</b></td><td>VMs, block/object storage, VPC networking</td><td>EC2, Azure VMs, Compute Engine</td></tr>
+ <tr><td><b>PaaS</b></td><td>A managed runtime — push code, it scales</td><td>Elastic Beanstalk, App Service, Heroku</td></tr>
+ <tr><td><b>SaaS</b></td><td>Finished software over the network</td><td>Salesforce, Microsoft 365, Workspace</td></tr></table>
+ <div class="note"><b>Multi-tenancy (SaaS):</b> one app instance serves many customers. Isolation ranges from a shared schema (cheapest) to a database per tenant (strongest), with hybrids between.</div>`,
+ onRender:rmInit},
+
+{id:'deployment',part:'Part 1 — Foundations',module:'Models',title:'Deployment models',
+ body:`<p>The same technology can be deployed under different ownership and locality — trading control and compliance against cost and convenience.</p>
+ <table class="tbl"><tr><th>Model</th><th>What &amp; when</th></tr>
+ <tr><td><b>Public</b></td><td>Shared, provider-managed, internet-accessible, pay-as-you-go. Cheapest and most elastic; least control of the hardware.</td></tr>
+ <tr><td><b>Private</b></td><td>Dedicated infrastructure, on-prem or hosted. Maximum control and data residency; you carry capacity and ops.</td></tr>
+ <tr><td><b>Hybrid</b></td><td>Public + private together: keep sensitive workloads private, burst to public for peaks.</td></tr>
+ <tr><td><b>Multi-cloud</b></td><td>More than one provider on purpose — vendor independence and risk distribution, at the cost of complexity.</td></tr></table>
+ <div class="note"><b>Rule of thumb:</b> start public for speed, go hybrid when compliance or latency demands it, go multi-cloud when lock-in or resilience justifies the extra operational weight.</div>`},
+
+/* ---------- PART 2 ---------- */
+{id:'anatomy',part:'Part 2 — Architecture',module:'Anatomy',title:'Regions, zones & the global footprint',
+ body:`<p>A provider's capacity is organized as a hierarchy. Choosing where to place workloads is a latency, cost and compliance decision.</p>
+ <table class="tbl"><tr><th>Level</th><th>What it is</th></tr>
+ <tr><td><b>Region</b></td><td>A geographic area (e.g. eu-west-1). Data residency and latency anchor; priced independently.</td></tr>
+ <tr><td><b>Availability Zone</b></td><td>One or more isolated data centers in a region with independent power, cooling and network.</td></tr>
+ <tr><td><b>Edge / PoP</b></td><td>Points of presence worldwide for CDN caching and DNS, far more numerous than regions.</td></tr></table>
+ <div class="kpis">
+   <div class="kpi"><div class="v">≥3</div><div class="k">AZs per region (typical)</div></div>
+   <div class="kpi"><div class="v">10s of ms</div><div class="k">Inter-AZ latency</div></div>
+   <div class="kpi"><div class="v">100s</div><div class="k">Edge PoPs globally</div></div>
+ </div>
+ <div class="note key"><b>Design rule:</b> spread across AZs for high availability inside a region; span regions only when you must survive a full regional outage or meet data-residency law.</div>`},
+
+{id:'virtualization',part:'Part 2 — Architecture',module:'Compute',title:'Virtualization & hypervisors',
+ body:`<p>Virtualization is the foundation the whole cloud rests on: it turns one physical machine into many isolated virtual ones, enabling the resource pooling and multi-tenancy of the NIST definition.</p>
+ <h2>Two hypervisor types</h2>
+ <table class="tbl"><tr><th>Type</th><th>Runs on</th><th>Examples</th></tr>
+ <tr><td><b>Type 1 (bare metal)</b></td><td>Directly on hardware</td><td>KVM, ESXi, Xen, Hyper-V</td></tr>
+ <tr><td><b>Type 2 (hosted)</b></td><td>On top of a host OS</td><td>VirtualBox, VMware Workstation</td></tr></table>
+ <p>Cloud providers use <b>Type 1</b> hypervisors for density and isolation — each tenant VM believes it owns the machine, while the hypervisor schedules CPU, memory and I/O across them.</p>
+ <div class="note"><b>Beyond VMs:</b> modern platforms add lightweight isolation — micro-VMs (Firecracker) boot in ~125 ms to back serverless, bridging the gap between a full VM and a container.</div>`},
+
+{id:'containers',part:'Part 2 — Architecture',module:'Compute',title:'Containers vs virtual machines',
+ body:`<p>A container packages an app with its dependencies but shares the host kernel — so it is far lighter than a VM, which ships a full guest OS.</p>
+ <table class="tbl"><tr><th></th><th>Virtual machine</th><th>Container</th></tr>
+ <tr><td>Isolates</td><td>Hardware</td><td>The OS (process/namespace)</td></tr>
+ <tr><td>Includes</td><td>Full guest OS</td><td>App + libs only</td></tr>
+ <tr><td>Size</td><td>GBs</td><td>MBs</td></tr>
+ <tr><td>Start time</td><td>Minutes</td><td>Seconds</td></tr>
+ <tr><td>Density</td><td>Tens / host</td><td>Hundreds / host</td></tr></table>
+ <p>A container image is defined declaratively and built once, then run identically anywhere:</p>`
+ +codeblock(`FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]`,'Dockerfile')
+ +`<div class="note warn"><b>Trade-off:</b> containers share the kernel, so isolation is weaker than a VM's. Untrusted multi-tenant workloads often run containers <i>inside</i> micro-VMs for defence in depth.</div>`},
+
+{id:'kubernetes',part:'Part 2 — Architecture',module:'Orchestration',title:'Kubernetes & orchestration',
+ body:`<p>Running one container is easy; running hundreds across a fleet — scheduling, healing, scaling, networking them — is the job of an <b>orchestrator</b>. Kubernetes is the de-facto standard.</p>
+ <h2>Core objects</h2>
+ <ul>
+ <li><b>Pod</b> — smallest unit; one or more containers sharing network/storage.</li>
+ <li><b>Deployment</b> — declares the desired number of replicas and rolls out updates.</li>
+ <li><b>Service</b> — a stable virtual IP / DNS name load-balancing across pods.</li>
+ <li><b>Node</b> — a worker machine; the <b>control plane</b> schedules pods onto nodes.</li>
+ </ul>
+ <p>You declare <i>desired state</i>; the control plane continuously reconciles reality to match it:</p>`
+ +codeblock(`apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: api }
+  template:
+    metadata:
+      labels: { app: api }
+    spec:
+      containers:
+        - name: api
+          image: registry/api:1.4.0
+          ports:
+            - containerPort: 8080`,'deployment.yaml')
+ +`<div class="note key"><b>Self-healing:</b> kill a pod and the Deployment notices the replica count dropped and starts a new one — the reconciliation loop is what makes Kubernetes resilient. The Project page demonstrates this live.</div>`},
+
+/* ---------- PART 3 ---------- */
+{id:'networking',part:'Part 3 — Networking',module:'Virtual networks',title:'VPCs, subnets & routing',
+ body:`<p>A <b>Virtual Private Cloud (VPC)</b> is your own isolated, software-defined network inside the provider. You carve it into subnets and control how traffic flows.</p>
+ <table class="tbl"><tr><th>Construct</th><th>Role</th></tr>
+ <tr><td><b>VPC</b></td><td>An isolated network with a private IP range (CIDR), e.g. 10.0.0.0/16.</td></tr>
+ <tr><td><b>Public subnet</b></td><td>Has a route to an internet gateway — for load balancers, bastions.</td></tr>
+ <tr><td><b>Private subnet</b></td><td>No direct inbound internet — for app servers and databases.</td></tr>
+ <tr><td><b>NAT gateway</b></td><td>Lets private instances reach the internet <i>outbound only</i>.</td></tr>
+ <tr><td><b>Route table</b></td><td>Decides where each destination's traffic goes.</td></tr></table>
+ <div class="note"><b>Pattern:</b> public subnet holds the load balancer; private subnets hold app + data tiers; a NAT gateway lets the private tier pull updates without being reachable from outside.</div>`},
+
+{id:'sdn',part:'Part 3 — Networking',module:'Virtual networks',title:'SDN & network functions',
+ body:`<p>Cloud networks are <b>software-defined</b> (SDN): the control plane (which decides routes) is separated from the data plane (which forwards packets), so an API call can reshape the whole network in seconds.</p>
+ <ul>
+ <li><b>Peering</b> — connect two VPCs privately so they route to each other.</li>
+ <li><b>Private endpoints</b> — reach a managed service without traversing the public internet.</li>
+ <li><b>Transit gateway</b> — a hub that interconnects many VPCs and on-prem links.</li>
+ <li><b>NFV</b> — firewalls, routers and balancers delivered as software, not appliances.</li>
+ </ul>
+ <div class="note key"><b>Consequence:</b> because the network is an API, it is also code — the same Terraform that creates servers creates the subnets, routes and firewall rules around them.</div>`},
+
+{id:'loadbalancing',part:'Part 3 — Networking',module:'Traffic',title:'Load balancing: L4 vs L7',
+ body:`<p>A load balancer spreads traffic across backends. <b>Where</b> it makes that decision changes what it can do. Switch layers and watch how the same requests get routed:</p>
+ <div class="demo lb" id="lb">
+   <div class="seg"><button data-m="L4" class="on">L4 (transport)</button><button data-m="L7">L7 (application)</button></div>
+   <div class="flow">
+     <div class="reqs"></div>
+     <div class="lbbox">LB</div>
+     <div class="pools"></div>
+   </div>
+ </div>
+ <table class="tbl"><tr><th></th><th>L4</th><th>L7</th></tr>
+ <tr><td>Sees</td><td>IP + port (TCP/UDP)</td><td>Full HTTP: path, host, cookies, headers</td></tr>
+ <tr><td>Can do</td><td>Fast round-robin / least-conn</td><td>Path routing, TLS termination, sticky sessions</td></tr>
+ <tr><td>Cost</td><td>Lowest latency</td><td>Slightly more work per request</td></tr></table>
+ <div class="note"><b>Global load balancing</b> adds a layer above both: health-checked DNS or anycast steers users to the nearest healthy region.</div>`,
+ onRender:lbInit},
+
+{id:'cdn-dns',part:'Part 3 — Networking',module:'Delivery',title:'DNS, CDN & the edge',
+ body:`<p>The last mile to the user is served from the edge — hundreds of PoPs far closer than any region.</p>
+ <h2>DNS</h2>
+ <p>Resolves names to addresses, and in the cloud also <i>routes</i>: latency-based, geolocation, weighted and failover policies with health checks decide which endpoint a user gets.</p>
+ <h2>CDN</h2>
+ <p>Caches content at the edge, cutting latency and origin load. <b>Anycast</b> underpins it: one IP announced from many locations, and BGP delivers each user to the nearest PoP.</p>
+ <table class="tbl"><tr><th>Cache concept</th><th>Meaning</th></tr>
+ <tr><td>TTL</td><td>How long an edge may serve a cached copy before revalidating.</td></tr>
+ <tr><td>Cache hit ratio</td><td>Share of requests served from the edge vs the origin.</td></tr>
+ <tr><td>Invalidation</td><td>Purging stale objects before their TTL expires.</td></tr></table>
+ <div class="note"><b>Edge compute</b> extends this: small functions run <i>at</i> the PoP (auth, redirects, personalization) so logic, not just content, lives near the user.</div>`},
+
+/* ---------- PART 4 ---------- */
+{id:'storage-types',part:'Part 4 — Storage & data',module:'Storage',title:'Block, file & object storage',
+ body:`<p>Three storage shapes exist because three access patterns exist. Picking the wrong one is a common and expensive mistake.</p>
+ <table class="tbl"><tr><th>Type</th><th>Looks like</th><th>Use for</th></tr>
+ <tr><td><b>Block</b></td><td>A raw disk / volume</td><td>VM boot disks, databases — low latency, random I/O</td></tr>
+ <tr><td><b>File</b></td><td>A shared filesystem (NFS/SMB)</td><td>Shared app data, legacy apps expecting a POSIX mount</td></tr>
+ <tr><td><b>Object</b></td><td>Key → object + metadata over HTTP</td><td>Media, backups, data lakes, static sites — massive scale</td></tr></table>
+ <div class="note"><b>Object storage tiers</b> trade price for retrieval speed: hot (instant), infrequent-access, and archive (cheapest, minutes-to-hours to restore). Lifecycle rules move data down automatically as it ages.</div>`},
+
+{id:'databases',part:'Part 4 — Storage & data',module:'Data',title:'Databases: SQL, NoSQL & managed',
+ body:`<p>The database choice follows the data's shape and the consistency the app needs.</p>
+ <table class="tbl"><tr><th>Family</th><th>Strength</th><th>Examples</th></tr>
+ <tr><td><b>Relational (SQL)</b></td><td>Strong consistency, joins, transactions (ACID)</td><td>PostgreSQL, MySQL, Aurora</td></tr>
+ <tr><td><b>Key-value / wide-column</b></td><td>Massive horizontal scale, low latency</td><td>DynamoDB, Cassandra</td></tr>
+ <tr><td><b>Document</b></td><td>Flexible schema, nested data</td><td>MongoDB, Firestore</td></tr>
+ <tr><td><b>Graph / time-series / cache</b></td><td>Specialized access patterns</td><td>Neo4j, Timestream, Redis</td></tr></table>
+ <p><b>Managed</b> databases offload patching, backups, replication and failover to the provider — you keep the schema and queries, they keep the pager.</p>
+ <div class="note key"><b>Scaling split:</b> reads scale with replicas; writes are harder — they scale by <b>sharding</b> (partitioning data by key), which trades away cross-shard joins and transactions.</div>`},
+
+{id:'cap',part:'Part 4 — Storage & data',module:'Data',title:'Consistency & the CAP theorem',
+ body:`<p>Once data is replicated across machines, physics imposes a choice. The <b>CAP theorem</b>: during a network <b>partition</b>, a distributed store can guarantee at most two of Consistency, Availability, Partition-tolerance. Partitions happen, so the real choice is <b>C vs A</b>. Pick two:</p>
+ <div class="demo cap" id="cap">
+   <div class="chips">
+     <div class="chip" data-k="C"><div class="ca">Consistency</div><div class="cd">Every read sees the latest write</div></div>
+     <div class="chip" data-k="A"><div class="ca">Availability</div><div class="cd">Every request gets a (non-error) response</div></div>
+     <div class="chip" data-k="P"><div class="ca">Partition tolerance</div><div class="cd">Works despite dropped network messages</div></div>
+   </div>
+   <div class="verdict"></div>
+ </div>
+ <p><b>Eventual consistency</b> (the AP world) accepts briefly stale reads; given no new writes, all replicas converge. Many systems tune this per-operation (e.g. quorum reads/writes).</p>
+ <div class="note"><b>In practice:</b> a bank ledger leans CP (correctness first); a shopping cart or feed leans AP (stay up, reconcile later).</div>`,
+ onRender:capInit},
+
+/* ---------- PART 5 ---------- */
+{id:'shared-responsibility',part:'Part 5 — Security',module:'Model',title:'The shared-responsibility model',
+ body:`<p>Security in the cloud is split. The provider secures <b>of</b> the cloud; the customer secures <b>in</b> it. The line moves with the service model — the same matrix from the service-models lesson, read as a security boundary:</p>
+ <div class="demo rm" id="rm" data-start="paas">
+   <div class="seg"><button data-m="iaas">IaaS</button><button data-m="paas" class="on">PaaS</button><button data-m="saas">SaaS</button></div>
+   <div class="stack"></div>
+   <div class="legend"><span><b style="background:var(--accent3)"></b>Your security job</span><span><b style="background:var(--accent)"></b>Provider's job</span></div>
+   <div class="summ"></div>
+ </div>
+ <p>Whatever the model, these stay the customer's job: <b>data</b> (classification + encryption), <b>identity &amp; access</b>, and <b>configuration</b> — the top causes of real-world breaches.</p>
+ <div class="note bad"><b>Most cloud breaches are misconfiguration, not provider failure:</b> a public storage bucket, an over-broad IAM policy, an open security group. The provider secured the floor; the door was left open.</div>`,
+ onRender:rmInit},
+
+{id:'iam',part:'Part 5 — Security',module:'Identity',title:'IAM: identity & access',
+ body:`<p>Identity is the new perimeter. IAM decides <b>who</b> (principal) can do <b>what</b> (action) on <b>which</b> resource, under which conditions.</p>
+ <ul>
+ <li><b>Users &amp; groups</b> — long-lived human identities.</li>
+ <li><b>Roles</b> — assumed temporarily, issuing short-lived credentials; preferred for services and cross-account access.</li>
+ <li><b>Policies</b> — JSON documents granting or denying actions.</li>
+ </ul>`
+ +codeblock(`{
+  "Effect": "Allow",
+  "Action": ["s3:GetObject"],
+  "Resource": "arn:aws:s3:::reports-bucket/*"
+}`,'policy.json')
+ +`<div class="note key"><b>Least privilege &amp; roles over keys:</b> grant the minimum actions needed, and prefer assumable roles (short-lived tokens) to static access keys that can leak and never expire.</div>`},
+
+{id:'encryption',part:'Part 5 — Security',module:'Protection',title:'Encryption, KMS & network security',
+ body:`<p>Defence in depth layers protection so one failure is not a breach.</p>
+ <h2>Encryption</h2>
+ <table class="tbl"><tr><th>State</th><th>Protected by</th></tr>
+ <tr><td>In transit</td><td>TLS between every hop</td></tr>
+ <tr><td>At rest</td><td>Disk/object encryption, keys held in a <b>KMS</b></td></tr></table>
+ <p>A <b>KMS</b> creates, rotates and audits keys; envelope encryption uses a KMS key to wrap per-object data keys, so rotating one key re-secures everything.</p>
+ <h2>Network controls</h2>
+ <ul>
+ <li><b>Security groups</b> — stateful, per-instance allow rules.</li>
+ <li><b>NACLs</b> — stateless, per-subnet allow/deny.</li>
+ <li><b>Zero trust</b> — no implicit trust by network location; authenticate and authorize every request.</li>
+ </ul>
+ <div class="note"><b>WAF &amp; DDoS</b> sit at the edge in front of apps, filtering malicious requests and absorbing volumetric attacks before they reach the origin.</div>`},
+
+/* ---------- PART 6 ---------- */
+{id:'scaling',part:'Part 6 — Scaling & ops',module:'Scale',title:'Elasticity & auto-scaling',
+ body:`<p>Elasticity is the payoff of the cloud model: capacity tracks demand automatically. Two directions:</p>
+ <ul>
+ <li><b>Vertical (scale-up)</b> — a bigger instance. Simple, but has a ceiling and usually needs downtime.</li>
+ <li><b>Horizontal (scale-out)</b> — more instances behind a balancer. Near-unbounded, but the app must be <b>stateless</b>.</li>
+ </ul>
+ <p>An auto-scaling group watches a metric (CPU, request rate) and adds or removes instances between a min and max. Drag the load and watch the fleet react:</p>
+ <div class="demo scale" id="scale">
+   <div class="controls"><span class="rps">0 rps</span><input type="range" min="0" max="5000" step="100" value="300"></div>
+   <div class="grid"></div>
+   <div class="meta"></div>
+ </div>
+ <div class="note key"><b>Why stateless matters:</b> if a user's session lives on one instance, scaling in kills it. Push state to a shared store (Redis, a database) so any instance can serve any request.</div>`,
+ onRender:scaleInit},
+
+{id:'microservices',part:'Part 6 — Scaling & ops',module:'Architecture',title:'Microservices & service mesh',
+ body:`<p>A <b>monolith</b> ships as one unit; <b>microservices</b> split it into independently deployable services that communicate over the network.</p>
+ <table class="tbl"><tr><th></th><th>Monolith</th><th>Microservices</th></tr>
+ <tr><td>Deploy</td><td>All at once</td><td>Per service</td></tr>
+ <tr><td>Scale</td><td>Whole app</td><td>Hot service only</td></tr>
+ <tr><td>Failure</td><td>Shared fate</td><td>Isolated (if designed so)</td></tr>
+ <tr><td>Cost</td><td>Simple to run</td><td>Operational complexity</td></tr></table>
+ <p>At scale, a <b>service mesh</b> (Istio, Linkerd) injects sidecar proxies that handle service-to-service <b>mTLS</b>, retries, traffic splitting and telemetry — moving cross-cutting concerns out of app code.</p>
+ <div class="note warn"><b>Not free:</b> microservices trade in-process calls for network calls — latency, partial failure and distributed debugging. Split a monolith only when team or scale pressure justifies it.</div>`},
+
+{id:'serverless',part:'Part 6 — Scaling & ops',module:'Compute models',title:'Serverless & FaaS',
+ body:`<p>Serverless pushes abstraction to its limit: no servers to manage, scale-to-zero, and billing per invocation. <b>FaaS</b> runs a function in response to an event.</p>`
+ +codeblock(`export const handler = async (event) => {
+  const name = event.queryStringParameters?.name ?? "world";
+  return { statusCode: 200, body: "hello " + name };
+};`,'handler.js')
+ +`<table class="tbl"><tr><th>Strength</th><th>Trade-off</th></tr>
+ <tr><td>No idle cost (scales to zero)</td><td><b>Cold starts</b> — first call pays init latency</td></tr>
+ <tr><td>Automatic scaling per request</td><td>Execution time &amp; memory limits</td></tr>
+ <tr><td>Event-driven, pay-per-use</td><td>Harder local testing / observability</td></tr></table>
+ <div class="note"><b>Spectrum:</b> VMs → containers → FaaS trade control for convenience. Serverless fits spiky, event-driven, stateless work; steady high-throughput load is often cheaper on containers.</div>`},
+
+{id:'cicd-iac',part:'Part 6 — Scaling & ops',module:'Delivery',title:'CI/CD & Infrastructure as Code',
+ body:`<p>Cloud speed only pays off with automated delivery. Two pillars:</p>
+ <h2>CI/CD</h2>
+ <p><b>Continuous Integration</b> builds and tests every change; <b>Continuous Delivery/Deployment</b> promotes it through environments automatically. Release strategies limit blast radius:</p>
+ <ul>
+ <li><b>Blue-green</b> — two environments, switch traffic instantly, roll back instantly.</li>
+ <li><b>Canary</b> — send a small % to the new version, watch metrics, then ramp.</li>
+ <li><b>Rolling</b> — replace instances in batches.</li>
+ </ul>
+ <h2>Infrastructure as Code</h2>
+ <p>Infra is declared in version-controlled templates — reproducible, reviewable, auditable:</p>`
+ +codeblock(`resource "aws_instance" "web" {
+  ami           = "ami-0abcd1234"
+  instance_type = "t3.micro"
+  tags = { Name = "web-1" }
+}`,'main.tf')
+ +`<div class="note key"><b>State:</b> Terraform keeps a state file mapping config to real resources, so <code>plan</code> shows the exact diff before <code>apply</code> changes anything.</div>`},
+
+{id:'observability',part:'Part 6 — Scaling & ops',module:'Operations',title:'Observability: logs, metrics, traces',
+ body:`<p>You cannot operate what you cannot see. Observability rests on three signals:</p>
+ <table class="tbl"><tr><th>Signal</th><th>Answers</th></tr>
+ <tr><td><b>Metrics</b></td><td>"Is it healthy?" — numeric time-series (CPU, latency, error rate).</td></tr>
+ <tr><td><b>Logs</b></td><td>"What happened?" — discrete, timestamped events.</td></tr>
+ <tr><td><b>Traces</b></td><td>"Where did the time go?" — one request's path across services.</td></tr></table>
+ <p>On top sit <b>SLIs/SLOs</b> (what "good" means and the target), <b>alerting</b> (page a human on breach) and <b>dashboards</b>.</p>
+ <div class="note"><b>Error budget:</b> an SLO of 99.9% permits ~43 min of downtime/month. Spend the budget on shipping; when it is exhausted, freeze features and fix reliability.</div>`},
+
+/* ---------- PART 7 ---------- */
+{id:'ha-dr',part:'Part 7 — Resilience & cost',module:'Resilience',title:'High availability & disaster recovery',
+ body:`<p><b>HA</b> keeps a system up through component failures; <b>DR</b> brings it back after a catastrophe. Two metrics frame every DR plan:</p>
+ <div class="kpis">
+   <div class="kpi"><div class="v">RTO</div><div class="k">Recovery Time Objective — how fast you recover</div></div>
+   <div class="kpi"><div class="v">RPO</div><div class="k">Recovery Point Objective — how much data you can lose</div></div>
+ </div>
+ <table class="tbl"><tr><th>DR strategy</th><th>RTO/RPO</th><th>Cost</th></tr>
+ <tr><td>Backup &amp; restore</td><td>Hours</td><td>$</td></tr>
+ <tr><td>Pilot light</td><td>10s of min</td><td>$$</td></tr>
+ <tr><td>Warm standby</td><td>Minutes</td><td>$$$</td></tr>
+ <tr><td>Active-active (multi-region)</td><td>~Seconds</td><td>$$$$</td></tr></table>
+ <div class="note key"><b>Redundancy ladder:</b> multiple instances → multiple AZs → multiple regions. Each rung removes a single point of failure and adds cost — buy only the rung the workload's risk justifies.</div>`},
+
+{id:'fault-tolerance',part:'Part 7 — Resilience & cost',module:'Resilience',title:'Fault tolerance & chaos engineering',
+ body:`<p>At scale, failure is constant, not exceptional. Resilient systems <b>degrade gracefully</b> instead of collapsing.</p>
+ <h2>Patterns</h2>
+ <ul>
+ <li><b>Retries with backoff + jitter</b> — recover from transient errors without stampeding.</li>
+ <li><b>Circuit breaker</b> — stop calling a failing dependency; fail fast and recover.</li>
+ <li><b>Bulkhead</b> — isolate resources so one overloaded component can't sink the rest.</li>
+ <li><b>Timeout &amp; fallback</b> — bound every remote call; serve a degraded response.</li>
+ </ul>
+ <p><b>Chaos engineering</b> proves these work by deliberately injecting failure in production (killing instances, adding latency) and verifying the system holds.</p>
+ <div class="note"><b>Idempotency:</b> retries are only safe if repeating an operation has the same effect once as many times — a core design requirement for distributed systems.</div>`},
+
+{id:'cost',part:'Part 7 — Resilience & cost',module:'Economics',title:'Cost optimization (FinOps)',
+ body:`<p>Pay-as-you-go cuts both ways: idle resources bill silently. FinOps brings engineering and finance together to spend deliberately.</p>
+ <table class="tbl"><tr><th>Lever</th><th>Saves by</th></tr>
+ <tr><td><b>Rightsizing</b></td><td>Matching instance size to real load</td></tr>
+ <tr><td><b>Reserved / committed use</b></td><td>Discount for 1–3 yr commitment on steady load</td></tr>
+ <tr><td><b>Spot / preemptible</b></td><td>Deep discount for interruptible, fault-tolerant work</td></tr>
+ <tr><td><b>Auto-scaling &amp; scheduling</b></td><td>Turning capacity off when unused</td></tr>
+ <tr><td><b>Storage tiering &amp; egress awareness</b></td><td>Cold tiers; minimizing cross-region/internet transfer</td></tr></table>
+ <div class="note warn"><b>Egress is the silent bill:</b> moving data out of a region or to the internet is often the line item teams forget — architect data flows to keep traffic local.</div>`},
+
+{id:'frontier',part:'Part 7 — Resilience & cost',module:'Frontier',title:'Edge, IoT & AI in the cloud',
+ body:`<p>Where the cloud is heading — pushing compute outward and upward.</p>
+ <h2>Edge & IoT</h2>
+ <p>Processing near where data is produced cuts latency and backhaul. IoT devices stream to edge gateways; only distilled results travel to the region. Essential for real-time control and bandwidth-limited links.</p>
+ <h2>AI/ML platforms</h2>
+ <p>Providers offer the ML lifecycle as managed services: GPU/TPU training, feature stores, model registries, and <b>inference endpoints</b> that auto-scale. Serving a model is a cloud-architecture problem — scaling, latency, cost and rollout all apply.</p>
+ <div class="note key"><b>Full circle:</b> the Project page builds exactly this — a multi-cloud model-serving deployment that puts virtualization, containers, Kubernetes, scaling and CI/CD together on a real workload.</div>`},
+
+/* ---------- REFERENCE ---------- */
+{id:'cheatsheet',ref:true,part:'Reference',module:'Reference',title:'📘 Cheat sheet',
+ body:`<p>One-screen reference for the whole course.</p>
+ <table class="tbl"><tr><th>Term</th><th>In one line</th></tr>
+ <tr><td>5 NIST traits</td><td>Self-service · broad access · pooling · elasticity · measured</td></tr>
+ <tr><td>IaaS / PaaS / SaaS</td><td>Provider runs: hardware → runtime → whole app</td></tr>
+ <tr><td>Public/Private/Hybrid/Multi</td><td>Shared / dedicated / both / many providers</td></tr>
+ <tr><td>Region / AZ / Edge</td><td>Geography / isolated DC / cache PoP</td></tr>
+ <tr><td>Type 1 / Type 2 hypervisor</td><td>Bare-metal / hosted on an OS</td></tr>
+ <tr><td>VM vs container</td><td>Full guest OS / shares host kernel</td></tr>
+ <tr><td>K8s Pod / Deployment / Service</td><td>Unit / desired replicas / stable endpoint</td></tr>
+ <tr><td>VPC / NAT / route table</td><td>Private net / outbound-only / traffic rules</td></tr>
+ <tr><td>L4 / L7 load balancer</td><td>IP+port / HTTP-aware</td></tr>
+ <tr><td>CDN / anycast / TTL</td><td>Edge cache / one IP many sites / cache lifetime</td></tr>
+ <tr><td>Block / file / object</td><td>Disk / shared FS / HTTP key-value</td></tr>
+ <tr><td>SQL / NoSQL / sharding</td><td>ACID+joins / scale-out / partition by key</td></tr>
+ <tr><td>CAP</td><td>Under partition: consistency OR availability</td></tr>
+ <tr><td>Shared responsibility</td><td>Provider secures OF, you secure IN</td></tr>
+ <tr><td>IAM role vs user</td><td>Temporary token / long-lived identity</td></tr>
+ <tr><td>Encryption in transit / at rest</td><td>TLS / disk+KMS</td></tr>
+ <tr><td>Vertical / horizontal scaling</td><td>Bigger box / more boxes</td></tr>
+ <tr><td>Serverless / cold start</td><td>Scale-to-zero, per-call / spin-up latency</td></tr>
+ <tr><td>Blue-green / canary / rolling</td><td>Switch / trickle / batch deploys</td></tr>
+ <tr><td>IaC / state</td><td>Infra as templates / map to real resources</td></tr>
+ <tr><td>Metrics / logs / traces</td><td>Healthy? / what happened? / where's the time?</td></tr>
+ <tr><td>RTO / RPO</td><td>Recovery time / acceptable data loss</td></tr>
+ <tr><td>FinOps levers</td><td>Rightsize · reserved · spot · tiering · egress</td></tr></table>`},
+
+{id:'pb-overview',part:'Part 8 — Operations',module:'Orientation',title:'How to use this runbook',
+ body:`<p>This playbook is the operating manual for the live multi-cloud model-serving platform: the routine checks that keep it healthy, the deploy and rollback procedure, and the response to the incidents it actually produces. The Course explains the concepts; the Guide builds it from zero; this document runs it day to day.</p>
+ <h2>Golden signals</h2>
+ <table class="tbl"><tr><th>Signal</th><th>Healthy</th><th>Act when</th></tr>
+ <tr><td>Availability</td><td>≥ 99.9%</td><td>error budget burning fast</td></tr>
+ <tr><td>p95 latency</td><td>&lt; 250 ms</td><td>&gt; 500 ms sustained</td></tr>
+ <tr><td>Error rate</td><td>&lt; 0.5%</td><td>&gt; 2% for 5 min</td></tr>
+ <tr><td>Saturation</td><td>CPU &lt; 70%</td><td>HPA pinned at max</td></tr></table>
+ <div class="note key"><b>First move in any incident:</b> check the Grafana overview, confirm which cloud is affected, and decide fail over vs fix in place before touching anything.</div>`},
+
+{id:'pb-daily',part:'Part 8 — Operations',module:'Routine',title:'Daily health checks',
+ body:`<p>A two-minute morning sweep across both clusters catches most issues before users do.</p>`
+ +codeblock(`# pods healthy in both clusters?
+kubectl --context gke get pods -l app=model-serve
+kubectl --context eks get pods -l app=model-serve
+
+# any restarts / crashloops?
+kubectl get pods -l app=model-serve --sort-by=.status.containerStatuses[0].restartCount
+
+# autoscaler state
+kubectl get hpa model-serve
+
+# node capacity
+kubectl top nodes`,'daily-check')
+ +`<table class="tbl"><tr><th>Check</th><th>Looks like</th></tr>
+ <tr><td>Pods</td><td>All <code>Running</code>, restart count stable</td></tr>
+ <tr><td>HPA</td><td>Replicas between min and max, not pinned</td></tr>
+ <tr><td>Dashboards</td><td>Latency + error rate inside SLO</td></tr>
+ <tr><td>Certs / secrets</td><td>No expiry within 14 days</td></tr></table>
+ <div class="note"><b>Automate the sweep:</b> the same commands run as a scheduled job that posts a summary — the human reads the summary, not the raw output.</div>`},
+
+{id:'pb-deploy',part:'Part 8 — Operations',module:'Deploy',title:'Deploy & rollback',
+ body:`<p>Releases go through the pipeline, never by hand. A deploy is a canary first, then a promote; a rollback is one command.</p>
+ <h3>Normal release</h3>
+ <p>Merge to <code>main</code> → pipeline builds, scans, tests, pushes, deploys a 10% canary, watches metrics, then promotes. No manual <code>kubectl apply</code> to production.</p>
+ <h3>Watch a rollout</h3>`
+ +codeblock(`kubectl rollout status deployment/model-serve --timeout=120s
+kubectl get pods -l app=model-serve -w`,'watch')
+ +`<h3>Rollback</h3>`
+ +codeblock(`# instant rollback to the previous revision
+kubectl rollout undo deployment/model-serve
+
+# or pin a known-good revision
+kubectl rollout history deployment/model-serve
+kubectl rollout undo deployment/model-serve --to-revision=7`,'rollback')
+ +`<div class="note warn"><b>Rollback beats forward-fix under pressure:</b> during an active incident, revert to the last green revision first, then diagnose the bad build calmly off the critical path.</div>`},
+
+{id:'pb-incident',part:'Part 8 — Operations',module:'Triage',title:'Severity & triage',
+ body:`<p>Classify first — severity sets the urgency and who is pulled in.</p>
+ <table class="tbl"><tr><th>Sev</th><th>Means</th><th>Response</th></tr>
+ <tr><td><span class="sev s1">SEV-1</span></td><td>Full outage / both clouds down</td><td>Page on-call now, open incident channel</td></tr>
+ <tr><td><span class="sev s2">SEV-2</span></td><td>One cloud down / degraded latency</td><td>Fail over, investigate in parallel</td></tr>
+ <tr><td><span class="sev s3">SEV-3</span></td><td>Minor / single-pod, no user impact</td><td>Fix in business hours</td></tr></table>
+ <h2>Triage order</h2>
+ <ol>
+ <li><b>Scope</b> — one cloud or both? Grafana per-region view.</li>
+ <li><b>Stabilize</b> — fail over or roll back to restore service.</li>
+ <li><b>Diagnose</b> — logs, events, recent deploys, off the critical path.</li>
+ <li><b>Communicate</b> — status updates at a fixed cadence.</li>
+ <li><b>Postmortem</b> — blameless, with action items.</li>
+ </ol>
+ <div class="note key"><b>Stabilize before diagnose.</b> Restoring service is step one; understanding the root cause is important but comes after users are served again.</div>`},
+
+{id:'pb-runbooks',part:'Part 8 — Operations',module:'Procedures',title:'Common incident runbooks',
+ body:`<h3>Pod CrashLoopBackOff</h3>`
+ +codeblock(`kubectl describe pod <pod>          # events: OOMKilled? image pull?
+kubectl logs <pod> --previous       # last crash output
+# fix: bump memory limits, or rollback the bad image`,'crashloop')
+ +`<h3>High latency / error spike</h3>`
+ +codeblock(`kubectl get hpa model-serve        # pinned at max? scale ceiling
+kubectl top pods -l app=model-serve # hot pods
+kubectl rollout history deployment/model-serve  # recent deploy?
+# fix: raise HPA max, or rollback last release`,'latency')
+ +`<h3>Full cloud / region outage → fail over</h3>`
+ +codeblock(`# shift global DNS weight to the healthy cloud
+#   gke 100 / eks 0  (or vice-versa)
+# confirm the surviving cluster can take full load:
+kubectl --context gke get hpa model-serve
+# raise min replicas on the survivor if needed:
+kubectl --context gke scale deployment/model-serve --replicas=8`,'failover')
+ +`<div class="note bad"><b>Capacity trap:</b> after failover, one cloud carries 100% of traffic. If its HPA max was sized for half the load, it will saturate — raise the ceiling as part of the failover, not after.</div>`},
+
+{id:'pb-scaling',part:'Part 8 — Operations',module:'Scaling',title:'Scaling & capacity',
+ body:`<p>The HPA handles normal swings. Manual intervention is for planned spikes and incident capacity.</p>`
+ +codeblock(`# tune autoscaler bounds
+kubectl annotate hpa model-serve autoscaling.alpha.kubernetes.io/note="peak event"
+kubectl patch hpa model-serve -p '{"spec":{"maxReplicas":24}}'
+
+# temporary manual floor (e.g. known traffic spike)
+kubectl scale deployment/model-serve --replicas=10`,'scale')
+ +`<table class="tbl"><tr><th>Situation</th><th>Action</th></tr>
+ <tr><td>Predictable spike (launch)</td><td>Raise HPA min ahead of time</td></tr>
+ <tr><td>HPA pinned at max</td><td>Raise max; check node capacity first</td></tr>
+ <tr><td>Nodes full</td><td>Cluster autoscaler / add node pool</td></tr>
+ <tr><td>Cost creep off-peak</td><td>Lower min replicas; verify cold-start OK</td></tr></table>
+ <div class="note"><b>Two autoscalers:</b> the HPA adds <i>pods</i>; the cluster autoscaler adds <i>nodes</i> when pods can't be scheduled. A pinned HPA with Pending pods means you're out of nodes, not out of replicas.</div>`},
+
+{id:'pb-security',part:'Part 8 — Operations',module:'Hardening',title:'Security operations',
+ body:`<p>Security is continuous, not a launch checkbox.</p>
+ <table class="tbl"><tr><th>Task</th><th>Cadence</th></tr>
+ <tr><td>Rotate secrets / keys (KMS)</td><td>Scheduled + on suspicion</td></tr>
+ <tr><td>Review Trivy / Sonar findings</td><td>Every pipeline run</td></tr>
+ <tr><td>Audit IAM access</td><td>Monthly, least-privilege</td></tr>
+ <tr><td>Patch base images</td><td>On CVE / weekly rebuild</td></tr></table>
+ <h3>Incident: leaked credential</h3>
+ <ol>
+ <li>Revoke the credential immediately at the provider.</li>
+ <li>Rotate the key in KMS; redeploy pulling the new secret.</li>
+ <li>Audit logs for use during the exposure window.</li>
+ <li>Record scope and timeline in the postmortem.</li>
+ </ol>
+ <div class="note warn"><b>Secrets never live in git or images.</b> They come from the secret manager at deploy time — a credential in a committed file is an incident the moment it merges.</div>`},
+
+{id:'pb-ref',ref:true,part:'Part 8 — Operations',module:'Reference',title:'📋 Command cheat sheet',
+ body:`<p>The operations that come up most, in one place.</p>
+ <table class="tbl"><tr><th>Need</th><th>Command</th></tr>
+ <tr><td>Pods in a cluster</td><td><code>kubectl get pods -l app=model-serve</code></td></tr>
+ <tr><td>Why a pod is unhealthy</td><td><code>kubectl describe pod &lt;pod&gt;</code></td></tr>
+ <tr><td>Previous crash logs</td><td><code>kubectl logs &lt;pod&gt; --previous</code></td></tr>
+ <tr><td>Autoscaler state</td><td><code>kubectl get hpa model-serve</code></td></tr>
+ <tr><td>Rollout status</td><td><code>kubectl rollout status deployment/model-serve</code></td></tr>
+ <tr><td>Rollback</td><td><code>kubectl rollout undo deployment/model-serve</code></td></tr>
+ <tr><td>Manual scale</td><td><code>kubectl scale deployment/model-serve --replicas=N</code></td></tr>
+ <tr><td>Node capacity</td><td><code>kubectl top nodes</code></td></tr>
+ <tr><td>Switch cloud context</td><td><code>kubectl config use-context gke|eks</code></td></tr></table>
+ <div class="note key"><b>Rule of thumb:</b> stabilize, then diagnose. Restore the user first; find the root cause second.</div>`},
+
+{id:'quiz',part:'Assessment',module:'Assessment',title:'🎯 Final quiz',
+ body:`<p>A shuffled bank spanning the whole course — Foundations through Resilience, Easy → Hard. Every question must be answered correctly to advance; your <b>first-try</b> score and grade are tracked. Pass this and you have covered the full map.</p><div id="quizbox"></div>`,
+ onRender:function(){buildQuizSeq();renderQuizStep();}}
+];
+
+/* ---------- living background ---------- */
+var REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function(){
+  var cv=document.getElementById('bg'),cx=cv.getContext('2d');var W,H,DPR,t=0,mx=.5,my=.4,tx=.5,ty=.4,noise;
+  function hexRGB(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c}).join('');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+  function accent(){return hexRGB((getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#2fb6e8').trim());}
+  function light(){return document.documentElement.getAttribute('data-theme')==='light';}
+  function mkNoise(){var nc=document.createElement('canvas');nc.width=nc.height=160;var c=nc.getContext('2d'),d=c.createImageData(160,160),i;for(i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}c.putImageData(d,0,0);noise=nc;}
+  function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.width=Math.floor(innerWidth*DPR);H=cv.height=Math.floor(innerHeight*DPR);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
+  function draw(){var a=accent(),lg=light();cx.clearRect(0,0,W,H);
+    var lines=30,gap=H/lines,px=(mx-.5),py=(my-.5);
+    for(var i=0;i<lines;i++){var base=i*gap,depth=i/lines,amp=(26+depth*60)*DPR,amp2=(10+depth*22)*DPR;cx.beginPath();
+      for(var x=0;x<=W;x+=10*DPR){var xn=x/W;var y=base+Math.sin(xn*6.2+t*0.6+i*0.35)*amp+Math.sin(xn*13.0-t*0.9+i*0.6)*amp2+py*70*DPR*(0.4+depth)+Math.sin(xn*3.0+px*3.0+t*0.3)*px*90*DPR;if(x===0)cx.moveTo(x,y);else cx.lineTo(x,y);}
+      cx.strokeStyle='rgba('+a[0]+','+a[1]+','+a[2]+','+((lg?0.05:0.10)*(0.25+depth))+')';cx.lineWidth=(0.6+depth*0.9)*DPR;cx.stroke();}
+    var gx=mx*W,gy=my*H,rr=Math.max(W,H)*0.42;var g=cx.createRadialGradient(gx,gy,0,gx,gy,rr);
+    g.addColorStop(0,'rgba('+a[0]+','+a[1]+','+a[2]+','+(lg?0.06:0.09)+')');g.addColorStop(1,'rgba('+a[0]+','+a[1]+','+a[2]+',0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    if(noise){cx.globalAlpha=lg?0.035:0.05;cx.globalCompositeOperation=lg?'multiply':'overlay';for(var yy=0;yy<H;yy+=160){for(var xx=0;xx<W;xx+=160){cx.drawImage(noise,xx,yy);}}cx.globalAlpha=1;cx.globalCompositeOperation='source-over';}}
+  function loop(){t+=0.016;mx+=(tx-mx)*0.05;my+=(ty-my)*0.05;draw();requestAnimationFrame(loop);}
+  window.addEventListener('resize',resize);window.addEventListener('pointermove',function(e){tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;});
+  mkNoise();resize();if(REDUCE){draw();}else{loop();}
+})();
+
+/* ---------- part navigation ---------- */
+function partLabel(p){var s=String(p);var m=s.split(/[—-]/);return (m.length>1?m[m.length-1]:s).trim();}
+function partList(){var out=[],seen={};LESSONS.forEach(function(L){if(!seen[L.part]){seen[L.part]=1;out.push(L.part);}});return out;}
+function firstIndexOfPart(p){for(var i=0;i<LESSONS.length;i++){if(LESSONS[i].part===p)return i;}return 0;}
+function renderPartNav(){var el=document.getElementById('partnav');if(!el)return;el.innerHTML=partList().map(function(p){return '<button class="pill" data-part="'+escA(p)+'" onclick="goPart(this.getAttribute(\'data-part\'))">'+esc(partLabel(p))+'</button>';}).join('');}
+function goPart(p){go(firstIndexOfPart(p));}
+function updatePartNav(){var cur=LESSONS[CUR]?LESSONS[CUR].part:null;document.querySelectorAll('#partnav .pill').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-part')===cur);});}
+window.goPart=goPart;
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+
+/* ---------- boot ---------- */
+loadDone();renderSide();renderPartNav();updateProgress();go(0);
 </script>
 </body>
 </html>
